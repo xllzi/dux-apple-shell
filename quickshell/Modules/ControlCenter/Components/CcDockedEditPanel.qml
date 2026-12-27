@@ -37,6 +37,10 @@ Item {
     property CcWidgetBubble returnBubble: null
     property var transientSurfaceTracker: null
     property color surfaceColor: Theme.withAlpha(CcMetrics.dialogColor, 1)
+    property bool glassActive: false
+    readonly property color actionColor: glassActive ? CcMetrics.glassTileColor : CcMetrics.tileInactiveColor
+    readonly property color actionIconColor: glassActive ? Theme.glassInk : Theme.onSurface
+    readonly property color mutedColor: glassActive ? CcMetrics.glassMuted : Theme.onSurfaceVariant
     property real radius: Theme.cornerRadiusXL
     property var categories: categoryDefs.defs
     property bool listShown: true
@@ -261,7 +265,7 @@ Item {
                     buttonSize: Theme.iconButtonSize
                     iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
                     iconSize: CcMetrics.iconBoxIconSize
-                    iconColor: Theme.onSurface
+                    iconColor: root.actionIconColor
                     tooltipText: I18n.tr("Back", "button to return to the widget list")
                     onClicked: root.backRequested()
                 }
@@ -271,7 +275,7 @@ Item {
                     visible: root.detailed && root.detailIcon !== ""
                     name: root.detailIcon
                     size: Theme.iconSizeMedium
-                    color: Theme.onSurfaceVariant
+                    color: root.mutedColor
                 }
 
                 Column {
@@ -283,7 +287,7 @@ Item {
                         text: root.detailed ? root.detailTitle : root.floating ? I18n.tr("Add widget") : I18n.tr("Edit mode")
                         font.pixelSize: Theme.fontSizeLarge
                         font.weight: Theme.fontWeightMedium
-                        color: Theme.surfaceText
+                        color: root.glassActive ? Theme.glassInk : Theme.surfaceText
                         elide: Text.ElideRight
                     }
 
@@ -292,7 +296,7 @@ Item {
                         visible: !root.detailed || root.detailSubtitle !== ""
                         text: root.detailed ? root.detailSubtitle : root.floating ? I18n.tr("Click to add, or drag into place") : I18n.tr("Drag widgets in, or click one to add it")
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
+                        color: root.glassActive ? CcMetrics.glassMuted : Theme.surfaceVariantText
                         elide: Text.ElideRight
                     }
                 }
@@ -305,7 +309,7 @@ Item {
                     buttonSize: Theme.iconButtonSize
                     iconName: "close"
                     iconSize: CcMetrics.iconBoxIconSize
-                    iconColor: Theme.onSurface
+                    iconColor: root.actionIconColor
                     tooltipText: I18n.tr("Close")
                     onClicked: root.closeRequested()
                 }
@@ -316,6 +320,11 @@ Item {
 
                 Layout.fillWidth: true
                 visible: root.listVisible
+                backgroundColor: root.glassActive ? CcMetrics.glassTileTone : Theme.chipSurface
+                normalBorderColor: root.glassActive ? CcMetrics.glassTrackColor : Theme.outlineVariant
+                leftIconColor: root.mutedColor
+                placeholderColor: root.glassActive ? CcMetrics.glassMuted : Theme.surfaceTextSecondary
+                textColor: root.glassActive ? Theme.glassInk : Theme.surfaceText
                 placeholderText: I18n.tr("Search widgets...")
                 onAccepted: {
                     const first = root.matches.find(widget => !widget.added);
@@ -377,7 +386,7 @@ Item {
                                 topRightRadius: topLeftRadius
                                 bottomLeftRadius: index === categoryGroups.count - 1 ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius
                                 bottomRightRadius: bottomLeftRadius
-                                color: Theme.foregroundColor(Theme.cardSurface)
+                                color: root.glassActive ? CcMetrics.glassTileColor : CcMetrics.rowColor
 
                                 Column {
                                     id: groupContent
@@ -395,7 +404,7 @@ Item {
                                         DIcon {
                                             name: groupCard.modelData.icon
                                             size: Theme.iconSizeMedium
-                                            color: Theme.onSurfaceVariant
+                                            color: root.mutedColor
                                         }
 
                                         StyledText {
@@ -403,7 +412,7 @@ Item {
                                             text: groupCard.modelData.title
                                             font.pixelSize: Theme.fontSizeMedium
                                             font.weight: Theme.fontWeightBold
-                                            color: Theme.surfaceText
+                                            color: root.glassActive ? Theme.glassInk : Theme.surfaceText
                                             elide: Text.ElideRight
                                         }
                                     }
@@ -411,6 +420,7 @@ Item {
                                     CcWidgetBubbleGrid {
                                         id: bubbles
 
+                                        glassActive: root.glassActive
                                         width: parent.width
                                         entries: groupCard.entries
                                         bubbleSize: CcMetrics.dockedBubbleSize
@@ -478,6 +488,7 @@ Item {
                     id: moreButton
 
                     anchors.left: parent.left
+                    glassActive: root.glassActive
                     undoInMenu: false
                     heightModes: root.heightModes
                     clearable: root.clearable
@@ -500,7 +511,7 @@ Item {
                         iconName: "delete"
                         iconSize: CcMetrics.iconBoxIconSize
                         iconColor: Theme.error
-                        backgroundColor: CcMetrics.tileInactiveColor
+                        backgroundColor: root.actionColor
                         visible: root.detailed && root.removable
                         tooltipText: I18n.tr("Remove", "verb, button that removes an item from a list")
                         onClicked: root.removeRequested()
@@ -512,8 +523,8 @@ Item {
                         buttonSize: Theme.iconButtonSize
                         iconName: "undo"
                         iconSize: CcMetrics.iconBoxIconSize
-                        iconColor: Theme.onSurface
-                        backgroundColor: CcMetrics.tileInactiveColor
+                        iconColor: root.actionIconColor
+                        backgroundColor: root.actionColor
                         enabled: root.canUndo
                         tooltipText: I18n.tr("Undo")
                         onClicked: root.undoRequested()
@@ -525,8 +536,8 @@ Item {
                         buttonSize: Theme.iconButtonSize
                         iconName: "close"
                         iconSize: CcMetrics.iconBoxIconSize
-                        iconColor: Theme.onSurface
-                        backgroundColor: CcMetrics.tileInactiveColor
+                        iconColor: root.actionIconColor
+                        backgroundColor: root.actionColor
                         tooltipText: I18n.tr("Discard")
                         onClicked: root.cancelRequested()
                     }

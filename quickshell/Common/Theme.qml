@@ -539,6 +539,12 @@ Singleton {
     readonly property real foregroundLayerTransparency: typeof SettingsData === "undefined" ? 1.0 : (SettingsData.foregroundLayerTransparency ?? 1.0)
     readonly property bool notificationForegroundLayers: typeof SettingsData === "undefined" || (SettingsData.notificationForegroundLayers ?? true)
     readonly property color readableSurface: withAlpha(hostSurface, popupTransparency)
+    readonly property color glassBase: lightSurfaces ? contrastLight : contrastDark
+    readonly property color glassInk: lightSurfaces ? contrastDark : contrastLight
+    // Let the compositor supply the color. The quadratic veil passes more of the blurred scene at intermediate opacities.
+    readonly property color glassSurface: withAlpha(glassBase, blurLayersActive ? popupTransparency * popupTransparency : 1)
+    readonly property color glassEdge: SettingsData.blurBorderColor === "outline" ? withAlpha(blend(contrastDark, contrastLight, 0.5), DCommon.Style.blurBorderColor.a) : DCommon.Style.blurBorderColor
+    readonly property real glassEdgeReflectance: 0.8
     readonly property color readableSurfaceHigh: withAlpha(cardSurface, popupTransparency)
     readonly property color readableStandaloneSurface: withAlpha(standaloneSurface, popupTransparency)
     readonly property color floatingSurface: readableSurface

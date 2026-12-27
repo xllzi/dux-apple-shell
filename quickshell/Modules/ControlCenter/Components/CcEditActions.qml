@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Shapes
 import qs.Common
@@ -13,6 +15,7 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     property bool editMode: false
+    property bool glassActive: false
     property bool dragging: false
     property bool dragRemovable: false
     property bool canUndo: false
@@ -131,10 +134,13 @@ Item {
                     iconName: "add"
                     text: I18n.tr("Add widget")
                     variant: "tonal"
+                    backgroundColor: root.glassActive ? CcMetrics.glassTileColor : Theme.secondaryContainer
+                    textColor: root.glassActive ? Theme.glassInk : Theme.onSecondaryContainer
                     onClicked: root.addWidgetRequested()
                 }
 
                 CcEditMenuButton {
+                    glassActive: root.glassActive
                     canUndo: root.canUndo
                     fixedHeight: root.fixedHeight
                     transientSurfaceTracker: root.transientSurfaceTracker
@@ -156,8 +162,8 @@ Item {
                     buttonSize: Theme.iconButtonSize
                     iconName: "close"
                     iconSize: CcMetrics.iconBoxIconSize
-                    iconColor: Theme.onSurface
-                    backgroundColor: Theme.hostChipSurface
+                    iconColor: root.glassActive ? Theme.glassInk : Theme.onSurface
+                    backgroundColor: root.glassActive ? CcMetrics.glassTileColor : Theme.hostChipSurface
                     tooltipText: I18n.tr("Discard")
                     onClicked: root.cancelRequested()
                 }

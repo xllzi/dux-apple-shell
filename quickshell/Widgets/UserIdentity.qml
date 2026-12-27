@@ -26,6 +26,8 @@ Item {
     property color mutedColor: Theme.surfaceVariantText
     property color badgeColor: Theme.primaryContainer
     property color badgeContentColor: Theme.onPrimaryContainer
+    property color fallbackColor: Theme.primaryContainer
+    property color fallbackContentColor: Theme.onPrimaryContainer
     property color ringColor: Theme.avatarRingColor
 
     readonly property real avatarDiameter: Math.min(avatarSize, width, height)
@@ -112,7 +114,7 @@ Item {
                 readonly property bool hasImage: picture.status === Image.Ready
 
                 AvatarShape {
-                    color: Theme.primaryContainer
+                    color: root.fallbackColor
                     visible: !shaped.hasImage
                 }
 
@@ -120,7 +122,7 @@ Item {
                     anchors.centerIn: parent
                     name: "person"
                     size: Math.round(parent.width * root.shapeFit / 2)
-                    color: Theme.onPrimaryContainer
+                    color: root.fallbackContentColor
                     filled: true
                     visible: !shaped.hasImage
                 }

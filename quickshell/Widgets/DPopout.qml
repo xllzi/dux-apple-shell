@@ -108,9 +108,11 @@ Item {
     readonly property real dpr: impl.item ? impl.item.dpr : 1
     readonly property bool usesConnectedSurfaceChrome: impl.item?.usesConnectedSurfaceChrome ?? false
     readonly property bool frameOwnsConnectedChrome: impl.item?.frameOwnsConnectedChrome ?? false
+    property bool standaloneGlass: false
+    readonly property bool glassActive: standaloneGlass && !_resolvedConnected
     // Whether the surface sits on blur while open, steady through open and close.
     readonly property bool surfaceBlurred: Theme.blurLayersActive && surfaceColor.a < 1 && (!usesConnectedSurfaceChrome || Theme.connectedSurfaceBlurEnabled)
-    readonly property color surfaceColor: usesConnectedSurfaceChrome ? Theme.connectedSurfaceColor : Theme.readableSurface
+    readonly property color surfaceColor: usesConnectedSurfaceChrome ? Theme.connectedSurfaceColor : glassActive ? Theme.glassSurface : Theme.readableSurface
     readonly property real screenWidth: impl.item ? impl.item.screenWidth : 0
     readonly property real screenHeight: impl.item ? impl.item.screenHeight : 0
     readonly property real alignedX: impl.item ? impl.item.alignedX : 0

@@ -94,6 +94,7 @@ CcTile {
             return NetworkService.wifiEnabled;
         }
     }
+    accentActive: NetworkService.ethernetConnected || NetworkService.wifiConnected || NetworkService.cellularConnected
     showExpand: true
     available: widgetDef?.enabled ?? true
 

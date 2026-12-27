@@ -1,6 +1,5 @@
 import QtQuick
 import qs.Common
-import qs.Modules.ControlCenter
 
 CcTile {
     id: root
@@ -12,7 +11,7 @@ CcTile {
     tooltips: !finishing
     iconName: finishing ? "check" : widgetDef?.icon ?? ""
     title: finishing ? I18n.tr("Finish") : widgetDef?.text ?? ""
-    restIconColor: action === "power" ? Theme.error : CcMetrics.tileInactiveContent
+    restIconColor: action === "power" ? Theme.error : inactiveContent
 
     onClicked: {
         switch (action) {

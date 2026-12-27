@@ -12,6 +12,7 @@ Item {
     property var widgetData: ({})
     property var widgetDef: null
     property var host: null
+    readonly property bool glassActive: host?.glassActive ?? false
     property bool live: true
     property bool interactive: true
     property real columns: 2
@@ -43,9 +44,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.bodyRadius
-        color: CcMetrics.tileInactiveColor
+        color: root.glassActive ? CcMetrics.glassTileColor : CcMetrics.tileInactiveColor
         border.width: Theme.layerOutlineWidth
-        border.color: Theme.outlineMedium
+        border.color: root.glassActive ? CcMetrics.glassOutline : Theme.outlineMedium
         visible: root.background
     }
 
@@ -59,8 +60,12 @@ Item {
         avatarSize: height
         textGap: Theme.spacingM
         stacked: root.rows >= 2
-        contentColor: Theme.onSurface
-        mutedColor: Theme.onSurfaceVariant
+        contentColor: root.glassActive ? Theme.glassInk : Theme.onSurface
+        mutedColor: root.glassActive ? CcMetrics.glassMuted : Theme.onSurfaceVariant
+        badgeColor: root.glassActive ? Theme.glassInk : Theme.primaryContainer
+        badgeContentColor: root.glassActive ? Theme.glassBase : Theme.onPrimaryContainer
+        fallbackColor: root.glassActive ? CcMetrics.glassIconBoxColor : Theme.primaryContainer
+        fallbackContentColor: root.glassActive ? Theme.glassInk : Theme.onPrimaryContainer
     }
 
     StyledButton {

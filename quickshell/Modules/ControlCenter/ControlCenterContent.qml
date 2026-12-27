@@ -46,6 +46,7 @@ FocusScope {
     }
 
     required property var host
+    readonly property bool glassActive: host.glassActive ?? false
 
     property bool live: Window.window?.visible ?? false
     readonly property bool hostOpen: host.shouldBeVisible ?? false
@@ -1119,6 +1120,7 @@ FocusScope {
                         id: pageGrid
 
                         required property int index
+                        readonly property bool glassActive: root.glassActive
                         readonly property bool holdsBand: index === root.bandPage
                         // Waits for the restored page, so reopening on a later page never builds the first, and for the pager to size it.
                         readonly property bool shown: root.ready && width > 0 && pager.pageShown(index)
@@ -1288,6 +1290,7 @@ FocusScope {
 
     CcEditActions {
         id: editActions
+        glassActive: root.glassActive
 
         x: 0
         y: root.editRoom > 0 ? Math.max(root.height - root.editRoom, CcMetrics.gridVerticalPadding + root.heldGridHeight) + (root.editRoom - height) / 2 : (root.stripAbove ? -height : root.height)
@@ -1304,7 +1307,7 @@ FocusScope {
         joined: root.editRoom === 0
         above: root.stripAbove
         // Joined, the popout host paints the surface under the strip.
-        backgroundColor: joined ? "transparent" : Theme.foregroundColor(Theme.cardSurface)
+        backgroundColor: joined ? "transparent" : root.glassActive ? CcMetrics.glassTileColor : Theme.foregroundColor(Theme.cardSurface)
         cornerRadii: root.surfaceCornerRadii
         opacity: body.opacity
         canUndo: root.canUndo
@@ -1354,6 +1357,7 @@ FocusScope {
         active: root.docked || (root.widgetPopoverOpen && (root.host.editPopover ?? false))
         enabled: detailBand.shownSection === ""
         sourceComponent: CcDockedEditPanel {
+            glassActive: root.glassActive
             widgets: root.addableWidgets()
             canAdd: widgetId => root.canAddAtPin(widgetId)
             grid: root.widgetGrid
@@ -1367,6 +1371,8 @@ FocusScope {
             removeTarget: root.docked && root.overTrash
             // Docked it matches the body, opaque where blur can't reach; floating it sits a tier up and hides the tiles.
             surfaceColor: {
+                if (root.glassActive && !root.docked)
+                    return Theme.glassBase;
                 const base = root.docked ? (root.host.surfaceColor ?? CcMetrics.dialogColor) : Theme.foregroundColor(Theme.cardSurface);
                 return root.docked && (root.host.surfaceBlurred ?? false) ? base : Theme.withAlpha(base, 1);
             }
@@ -1435,9 +1441,10 @@ FocusScope {
             root.widgetSheetRequested = false;
         }
         sourceComponent: CcWidgetSheet {
+            glassActive: root.glassActive
             scrimRadii: root.surfaceCornerRadii
             scrimVisible: root.sheetsDim
-            surfaceColor: CcMetrics.dialogColor
+            surfaceColor: root.glassActive ? Theme.glassBase : CcMetrics.dialogColor
             widgets: root.addableWidgets(true)
             onDismissRequested: opened = false
             onChosen: widgetId => {

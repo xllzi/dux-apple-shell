@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import qs.Common
@@ -1882,12 +1883,14 @@ Item {
             readonly property real chromeY: (root._fluidMotionActive ? fluidBody.y : contentTranslation.y) - root.topOverflow
             readonly property real chromeOpacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : contentWrapper.publishedOpacity
             readonly property real chromeScale: root._fluidMotionActive ? 1 : contentWrapper.scale
+            readonly property bool glass: root.popoutHandle.glassActive
+            readonly property color surfaceColor: root.popoutHandle.surfaceColor
 
             WindowBlur {
                 id: popoutBlur
                 targetWindow: root.surface
                 applyToWindow: false
-                surfaceColor: Theme.readableSurface
+                surfaceColor: chrome.surfaceColor
                 readonly property real s: Math.min(1, contentContainer.scaleValue)
                 readonly property real op: Math.max(0, Math.min(1, (morph.value - 0.08) * 1.6))
                 readonly property real visibleScale: s * op
@@ -1958,7 +1961,7 @@ Item {
                     direction: root.effectiveShadowDirection
                     fallbackOffset: root.shadowFallbackOffset
                     targetRadius: Theme.windowRadius
-                    targetColor: root._fluidMotionActive ? Theme.readableSurface : "transparent"
+                    targetColor: root._fluidMotionActive ? chrome.surfaceColor : "transparent"
                     shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled && Quickshell.env("DMS_DISABLE_LAYER") !== "true" && Quickshell.env("DMS_DISABLE_LAYER") !== "1" && !(root.suspendShadowWhileResizing && bodySpring.running)
                 }
 
@@ -1984,18 +1987,20 @@ Item {
                     fallbackDevicePixelRatio: root.dpr
 
                     Rectangle {
+                        id: bodyFill
                         y: -root.topOverflow
                         width: parent.width
                         height: parent.height + root.topOverflow + root.bottomOverflow
                         visible: !root._fluidMotionActive
                         radius: Theme.windowRadius
-                        color: Theme.readableSurface
+                        color: chrome.surfaceColor
                         border.color: BlurService.borderColor
-                        border.width: BlurService.borderWidth
+                        border.width: chrome.glass ? 0 : BlurService.borderWidth
                     }
                 }
 
                 Rectangle {
+                    id: fluidBorder
                     parent: root._fluidMotionActive ? chrome : contentClip.contentItem
                     width: chrome.chromeWidth
                     height: chrome.chromeHeight
@@ -2007,8 +2012,47 @@ Item {
                     radius: Theme.windowRadius
                     color: "transparent"
                     border.color: BlurService.borderColor
-                    border.width: BlurService.borderWidth
+                    border.width: chrome.glass ? 0 : BlurService.borderWidth
                     z: 100
+                }
+
+                Loader {
+                    parent: root._fluidMotionActive ? fluidBorder : bodyFill
+                    anchors.fill: parent
+                    active: chrome.glass && root.attached && BlurService.borderWidth > 0 && Theme.glassEdge.a > 0
+                    sourceComponent: Shape {
+                        id: rim
+                        preferredRendererType: Shape.CurveRenderer
+                        readonly property real inset: Math.min(Theme.outlineWidthFocused, width / 2, height / 2)
+                        readonly property color edge: Theme.glassEdge
+                        readonly property color light: Theme.blend(edge, Theme.withAlpha(Theme.contrastLight, edge.a), Theme.glassEdgeReflectance)
+                        readonly property color shade: Theme.blend(edge, Theme.withAlpha(Theme.contrastDark, edge.a), Theme.glassEdgeReflectance)
+
+                        ShapePath {
+                            strokeWidth: -1
+                            fillRule: ShapePath.OddEvenFill
+                            fillGradient: LinearGradient {
+                                x2: rim.width
+                                y2: rim.height
+                                GradientStop { position: 0; color: rim.light }
+                                GradientStop { position: 0.45; color: rim.edge }
+                                GradientStop { position: 0.75; color: rim.shade }
+                                GradientStop { position: 1; color: rim.light }
+                            }
+                            PathRectangle {
+                                width: rim.width
+                                height: rim.height
+                                radius: Theme.windowRadius
+                            }
+                            PathRectangle {
+                                x: rim.inset
+                                y: rim.inset
+                                width: rim.width - rim.inset * 2
+                                height: rim.height - rim.inset * 2
+                                radius: Math.max(0, Theme.windowRadius - rim.inset)
+                            }
+                        }
+                    }
                 }
             }
         }

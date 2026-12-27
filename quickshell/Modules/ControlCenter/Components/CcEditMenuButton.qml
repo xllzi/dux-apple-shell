@@ -8,6 +8,7 @@ DActionButton {
     id: root
 
     property bool canUndo: false
+    property bool glassActive: false
     property bool fixedHeight: false
     property bool heightModes: true
     property bool clearable: true
@@ -26,8 +27,8 @@ DActionButton {
     buttonSize: Theme.iconButtonSize
     iconName: "more_horiz"
     iconSize: CcMetrics.iconBoxIconSize
-    iconColor: Theme.onSecondaryContainer
-    backgroundColor: Theme.secondaryContainer
+    iconColor: glassActive ? Theme.glassInk : Theme.onSecondaryContainer
+    backgroundColor: glassActive ? CcMetrics.glassTileColor : Theme.secondaryContainer
     tooltipText: I18n.tr("More", "tooltip on a button that opens more options")
     onClicked: menu.openAt(root)
 

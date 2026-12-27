@@ -13,6 +13,9 @@ StyledButton {
     property bool draggable: false
     property bool addAllowed: true
     readonly property bool added: entry.added === true
+    property bool glassActive: false
+    readonly property color addedColor: glassActive ? CcMetrics.glassDisabledContent : Theme.onSurface_38
+    readonly property color addColor: glassActive ? Theme.glassInk : Theme.primary
     // Its placed widget is held over the list, about to come back here.
     property bool returning: false
     property bool roundAll: true
@@ -52,13 +55,27 @@ StyledButton {
         width: item.previewWidth
         height: item.bubbleSize
         radius: item.roundAll ? Theme.fullRadius(width, height) : Theme.cornerRadiusLIncreased
-        color: item.returning ? Theme.primaryContainer : item.added ? Theme.onSurface_12 : CcMetrics.iconBoxInactiveColor
+        color: {
+            if (item.returning)
+                return Theme.primaryContainer;
+            if (item.glassActive)
+                return item.added ? CcMetrics.glassDisabledColor : CcMetrics.glassIconBoxColor;
+            return item.added ? Theme.onSurface_12 : CcMetrics.iconBoxInactiveColor;
+        }
 
         DIcon {
             anchors.centerIn: parent
             name: item.entry.icon
             size: Theme.iconSizeLarge
-            color: item.returning ? Theme.onPrimaryContainer : item.added ? Theme.onSurface_38 : item.addAllowed ? Theme.primary : Theme.surfaceVariantText
+            color: {
+                if (item.returning)
+                    return Theme.onPrimaryContainer;
+                if (item.added)
+                    return item.addedColor;
+                if (item.addAllowed)
+                    return item.addColor;
+                return item.glassActive ? CcMetrics.glassMuted : Theme.surfaceVariantText;
+            }
         }
 
         Rectangle {
@@ -71,14 +88,14 @@ StyledButton {
             width: Theme.iconSize
             height: width
             radius: Theme.fullRadius(width, height)
-            color: Theme.primary
+            color: item.addColor
             visible: item.addAllowed
 
             DIcon {
                 anchors.centerIn: parent
                 name: "add"
                 size: Theme.iconSizeSmall
-                color: Theme.onPrimary
+                color: item.glassActive ? Theme.glassBase : Theme.onPrimary
             }
         }
 
@@ -88,7 +105,7 @@ StyledButton {
 
         StateLayer {
             control: item
-            stateColor: Theme.primary
+            stateColor: item.addColor
             tooltipText: item.addAllowed ? "" : item.blockedText
         }
     }
@@ -100,7 +117,7 @@ StyledButton {
         width: parent.width
         text: item.entry.text
         font.pixelSize: Theme.fontSizeSmall
-        color: item.added && !item.returning ? Theme.onSurface_38 : Theme.surfaceText
+        color: item.added && !item.returning ? item.addedColor : item.glassActive ? Theme.glassInk : Theme.surfaceText
         horizontalAlignment: Text.AlignHCenter
         height: item.wrapLabel ? metrics.height * 2 : metrics.height
         maximumLineCount: item.wrapLabel ? 2 : 1

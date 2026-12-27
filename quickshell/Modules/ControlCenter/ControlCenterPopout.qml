@@ -9,6 +9,7 @@ DPopout {
     id: root
 
     layerNamespace: "dms:control-center"
+    standaloneGlass: true
     resizeMotion: true
     resizing: contentLoader.item?.panelResizing ?? false
     // Hangs above wherever a strip below would push the panel off its resting spot (bottom bar, low side-bar trigger).

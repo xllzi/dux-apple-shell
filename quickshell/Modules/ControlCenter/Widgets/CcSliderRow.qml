@@ -12,6 +12,11 @@ Item {
     property var widgetData: ({})
     property var widgetDef: null
     property var host: null
+    readonly property bool glassActive: host?.glassActive ?? false
+    readonly property color rowColor: glassActive ? CcMetrics.glassTileColor : CcMetrics.tileInactiveColor
+    readonly property color contentColor: glassActive ? Theme.glassInk : CcMetrics.tileInactiveContent
+    readonly property color disabledContent: glassActive ? CcMetrics.glassDisabledContent : Theme.onSurface_38
+    readonly property color outlineColor: glassActive ? CcMetrics.glassOutline : Theme.outlineMedium
     property bool live: true
     property bool interactive: true
     property real columns: 4
@@ -58,9 +63,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.bodyRadius
-        color: CcMetrics.tileInactiveColor
+        color: root.rowColor
         border.width: Theme.layerOutlineWidth
-        border.color: Theme.outlineMedium
+        border.color: root.outlineColor
         visible: root.tall
     }
 
@@ -76,12 +81,12 @@ Item {
             x: root.vertical ? (parent.width - width) / 2 : root.LayoutMirroring.enabled ? parent.width - width : 0
             y: root.vertical ? parent.height - height : root.tall ? 0 : (parent.height - height) / 2
             buttonSize: root.actionSize
-            backgroundColor: root.tall ? CcMetrics.iconBoxInactiveColor : CcMetrics.tileInactiveColor
+            backgroundColor: root.tall ? (root.glassActive ? CcMetrics.glassIconBoxColor : CcMetrics.iconBoxInactiveColor) : root.rowColor
             border.width: Theme.layerOutlineWidth
-            border.color: Theme.outlineMedium
+            border.color: root.outlineColor
             iconName: root.iconName
             iconSize: CcMetrics.iconBoxIconSize
-            iconColor: CcMetrics.tileInactiveContent
+            iconColor: root.contentColor
             enabled: root.sliderEnabled && root.interactive
             tooltipText: root.iconTooltip || root.iconLabel
             Accessible.name: root.iconLabel
@@ -102,7 +107,7 @@ Item {
                 text: root.sliderLabel
                 font.pixelSize: CcMetrics.denseTileText ? Theme.fontSizeMedium : Theme.fontSizeLarge
                 font.weight: Theme.fontWeightMedium
-                color: root.sliderEnabled ? Theme.surfaceText : Theme.onSurface_38
+                color: root.sliderEnabled ? root.contentColor : root.disabledContent
                 elide: Text.ElideRight
                 visible: root.showLabel
             }
@@ -111,7 +116,7 @@ Item {
                 width: parent.width
                 text: slider.formatValue(slider.valueOverride >= 0 ? slider.valueOverride : slider.value)
                 font.pixelSize: root.vertical ? Theme.fontSizeLarge : CcMetrics.denseTileText ? Theme.fontSizeSmall : Theme.fontSizeMedium
-                color: root.sliderEnabled ? Theme.surfaceVariantText : Theme.onSurface_38
+                color: !root.sliderEnabled ? root.disabledContent : root.glassActive ? CcMetrics.glassMuted : Theme.surfaceVariantText
                 horizontalAlignment: root.vertical ? Text.AlignHCenter : Text.AlignLeft
                 visible: root.showNumber
             }
@@ -134,6 +139,10 @@ Item {
                 rotation: root.vertical ? -90 : 0
                 LayoutMirroring.enabled: !root.vertical && I18n.isRtl
                 enabled: root.sliderEnabled && root.interactive
+                fillColor: root.glassActive ? Theme.glassInk : Theme.primary
+                fillTextColor: root.glassActive ? Theme.glassBase : Theme.onPrimary
+                trackColor: root.glassActive ? CcMetrics.glassTrackColor : Theme.secondaryContainer
+                trackTextColor: root.glassActive ? Theme.glassInk : Theme.onSecondaryContainer
                 size: {
                     if (!root.tall)
                         return "s";

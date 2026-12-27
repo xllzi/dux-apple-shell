@@ -63,7 +63,8 @@ Item {
     }
     property bool showExpand: false
     property bool opensPage: false
-    property color restIconColor: CcMetrics.tileInactiveContent
+    property color restIconColor: inactiveContent
+    property bool accentActive: false
     property Component tallContent: null
     // The tile's own state. The island disables a face while it fades in, and that must not restyle the tile.
     property bool available: true
@@ -96,39 +97,51 @@ Item {
 
     Component.onCompleted: Qt.callLater(settle)
     readonly property bool bodyActive: showsActive && !hasIconBox && !bare
+    readonly property bool glassActive: host?.glassActive ?? false
+    readonly property color activeColor: glassActive && !accentActive ? Theme.glassInk : CcMetrics.tileActiveColor
+    readonly property color activeContent: glassActive && !accentActive ? Theme.glassBase : CcMetrics.tileActiveContent
+    readonly property color inactiveContent: glassActive ? Theme.glassInk : CcMetrics.tileInactiveContent
+    readonly property color disabledContent: glassActive ? CcMetrics.glassDisabledContent : Theme.onSurface_38
+    readonly property color outlineColor: glassActive ? CcMetrics.glassOutline : Theme.outlineMedium
     readonly property color bodyColor: {
         if (bare)
             return "transparent";
         if (!available)
-            return Theme.onSurface_12;
-        return bodyActive ? CcMetrics.tileActiveColor : CcMetrics.tileInactiveColor;
+            return glassActive ? CcMetrics.glassDisabledColor : Theme.onSurface_12;
+        if (bodyActive)
+            return activeColor;
+        return glassActive ? CcMetrics.glassTileColor : CcMetrics.tileInactiveColor;
     }
     readonly property color contentColor: {
         if (!available)
-            return Theme.onSurface_38;
-        return bodyActive ? CcMetrics.tileActiveContent : CcMetrics.tileInactiveContent;
+            return disabledContent;
+        return bodyActive ? activeContent : inactiveContent;
     }
     readonly property color subtitleColor: {
         if (!available)
-            return Theme.onSurface_38;
-        return bodyActive ? CcMetrics.tileActiveContent : CcMetrics.tileInactiveSubtitle;
+            return disabledContent;
+        if (bodyActive)
+            return activeContent;
+        return glassActive ? CcMetrics.glassMuted : CcMetrics.tileInactiveSubtitle;
     }
     readonly property color iconColor: {
         if (!available)
-            return Theme.onSurface_38;
+            return disabledContent;
         if (hasIconBox)
-            return showsActive ? CcMetrics.tileActiveContent : CcMetrics.tileInactiveContent;
+            return showsActive ? activeContent : inactiveContent;
         // Without a body, toggles show their state in the icon tint alone.
         if (bare && showsActive)
-            return CcMetrics.bareActiveIcon;
+            return glassActive && !accentActive ? Theme.glassInk : CcMetrics.bareActiveIcon;
         if (bare && toggle)
-            return CcMetrics.tileInactiveContent;
-        return bodyActive ? CcMetrics.tileActiveContent : root.restIconColor;
+            return glassActive ? CcMetrics.glassDisabledContent : CcMetrics.tileInactiveContent;
+        return bodyActive ? activeContent : root.restIconColor;
     }
     readonly property color iconBoxColor: {
         if (!available)
-            return Theme.onSurface_12;
-        return showsActive ? CcMetrics.tileActiveColor : CcMetrics.iconBoxInactiveColor;
+            return glassActive ? CcMetrics.glassDisabledColor : Theme.onSurface_12;
+        if (showsActive)
+            return activeColor;
+        return glassActive ? CcMetrics.glassIconBoxColor : CcMetrics.iconBoxInactiveColor;
     }
 
     property real bodyRadius: bodyLayer.pressed && Theme.shapeMorph ? Math.min(Theme.cornerRadiusM, width / 2, bodyHeight / 2) : restRadius
@@ -221,7 +234,7 @@ Item {
         radius: root.bodyRadius
         color: root.bodyColor
         border.width: root.bare ? 0 : Theme.layerOutlineWidth
-        border.color: Theme.outlineMedium
+        border.color: root.outlineColor
 
         Behavior on color {
             enabled: root.morphs
@@ -306,7 +319,7 @@ Item {
                 radius: root.hasIconBox ? root.iconBoxRadius : 0
                 color: root.hasIconBox ? root.iconBoxColor : "transparent"
                 border.width: root.hasIconBox ? Theme.layerOutlineWidth : 0
-                border.color: Theme.outlineMedium
+                border.color: root.outlineColor
                 activeFocusOnTab: root.showExpand && root.toggle && root.acceptsInput
                 Accessible.role: root.toggle ? Accessible.CheckBox : Accessible.Button
                 Accessible.name: root.title

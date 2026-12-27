@@ -12,6 +12,7 @@ DBottomSheet {
     id: root
 
     property var widgets: []
+    property bool glassActive: false
     readonly property var addable: widgets.filter(widget => widget.enabled !== false)
     readonly property string query: searchField.text.trim()
     readonly property var matches: WidgetUtils.filterWidgets(addable, query)
@@ -49,7 +50,7 @@ DBottomSheet {
 
         height: expanded ? itemsClip.y + items.implicitHeight + Theme.spacingL : collapsedHeight
         radius: Theme.cornerRadiusXL
-        color: CcMetrics.rowColor
+        color: root.glassActive ? CcMetrics.glassTileColor : CcMetrics.rowColor
 
         Behavior on height {
             enabled: CcMetrics.animationsEnabled
@@ -79,13 +80,13 @@ DBottomSheet {
                 width: Theme.avatarSize
                 height: width
                 radius: Theme.fullRadius(width, height)
-                color: Theme.chipSurfaceNested
+                color: root.glassActive ? CcMetrics.glassIconBoxColor : Theme.chipSurfaceNested
 
                 DIcon {
                     anchors.centerIn: parent
                     name: card.category.icon
                     size: Theme.iconSize
-                    color: Theme.primary
+                    color: root.glassActive ? Theme.glassInk : Theme.primary
                 }
             }
 
@@ -98,7 +99,7 @@ DBottomSheet {
                 text: card.category.title
                 font.pixelSize: Theme.fontSizeMedium
                 font.weight: Theme.fontWeightMedium
-                color: Theme.surfaceText
+                color: root.glassActive ? Theme.glassInk : Theme.surfaceText
                 elide: Text.ElideRight
             }
 
@@ -109,7 +110,7 @@ DBottomSheet {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "expand_more"
                 size: Theme.iconSize
-                color: Theme.onSurfaceVariant
+                color: root.glassActive ? CcMetrics.glassMuted : Theme.onSurfaceVariant
                 rotation: card.expanded ? 180 : 0
 
                 Behavior on rotation {
@@ -142,6 +143,7 @@ DBottomSheet {
 
             CcWidgetBubbleGrid {
                 id: items
+                glassActive: root.glassActive
                 width: parent.width
                 entries: card.entries
                 roundAll: false
@@ -154,6 +156,11 @@ DBottomSheet {
     DSearchField {
         id: searchField
         width: parent.width
+        backgroundColor: root.glassActive ? CcMetrics.glassTileTone : Theme.chipSurface
+        normalBorderColor: root.glassActive ? CcMetrics.glassTrackColor : Theme.outlineVariant
+        leftIconColor: root.glassActive ? CcMetrics.glassMuted : Theme.onSurfaceVariant
+        placeholderColor: root.glassActive ? CcMetrics.glassMuted : Theme.surfaceTextSecondary
+        textColor: root.glassActive ? Theme.glassInk : Theme.surfaceText
         placeholderText: I18n.tr("Search widgets...")
         onAccepted: {
             const first = root.matches.find(widget => !widget.added);
@@ -178,6 +185,7 @@ DBottomSheet {
     }
 
     CcWidgetBubbleGrid {
+        glassActive: root.glassActive
         width: parent.width
         visible: root.query !== ""
         entries: root.query !== "" ? root.matches : []
@@ -192,7 +200,7 @@ DBottomSheet {
         bottomPadding: Theme.spacingL
         text: I18n.tr("No widgets available")
         font.pixelSize: Theme.fontSizeMedium
-        color: Theme.surfaceVariantText
+        color: root.glassActive ? CcMetrics.glassMuted : Theme.surfaceVariantText
         horizontalAlignment: Text.AlignHCenter
     }
 }

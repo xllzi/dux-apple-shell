@@ -11,6 +11,7 @@ Grid {
     property bool roundAll: true
     property bool wrapLabels: false
     property bool fillPreviews: false
+    property bool glassActive: false
     property real bubbleSize: CcMetrics.previewSize
     property bool draggable: false
     property var canAdd: widgetId => true
@@ -54,6 +55,7 @@ Grid {
             required property int index
 
             entry: modelData
+            glassActive: grid.glassActive
             addAllowed: modelData.added !== true && grid.canAdd(modelData.id)
             returning: modelData.id === grid.returningId
             bubbleSize: grid.bubbleSize

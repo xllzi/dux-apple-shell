@@ -17,6 +17,13 @@ CcTile {
         return mounts.find(mount => mount.mount === mountPath) || mounts.find(mount => mount.mount === "/") || mounts[0];
     }
     readonly property real usagePercent: selectedMount?.percent ? (parseFloat(selectedMount.percent.replace("%", "")) || 0) : 0
+    readonly property color meterColor: {
+        if (usagePercent >= CcMetrics.diskCriticalPercent)
+            return Theme.error;
+        if (usagePercent >= CcMetrics.diskWarnPercent)
+            return Theme.warning;
+        return glassActive ? contentColor : Theme.primary;
+    }
 
     iconName: "storage"
     title: {
@@ -48,11 +55,7 @@ CcTile {
                 width: Math.min(parent.width, parent.height)
                 height: width
                 value: root.selectedMount ? root.usagePercent / 100 : -1
-                ringColor: {
-                    if (root.usagePercent >= CcMetrics.diskCriticalPercent)
-                        return Theme.error;
-                    return root.usagePercent >= CcMetrics.diskWarnPercent ? Theme.warning : Theme.primary;
-                }
+                ringColor: root.meterColor
 
                 StyledText {
                     anchors.centerIn: parent
@@ -79,7 +82,7 @@ CcTile {
                 width: Math.min(parent.width, parent.height)
                 height: width
                 value: root.selectedMount ? root.usagePercent / 100 : -1
-                ringColor: root.usagePercent >= CcMetrics.diskCriticalPercent ? Theme.error : root.usagePercent >= CcMetrics.diskWarnPercent ? Theme.warning : Theme.primary
+                ringColor: root.meterColor
                 trackGap: Theme.spacingXS
                 strokeWidth: Theme.spacingS
 

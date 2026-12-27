@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Common
 import qs.Modules.ControlCenter
@@ -40,7 +42,7 @@ CcTile {
                 width: Math.min(parent.width, parent.height)
                 height: width
                 value: root.audio ? Math.min(1, AudioService.getNodeVolume(root.node) * 100 / root.maxVolume) : -1
-                ringColor: root.active ? Theme.primary : Theme.surfaceVariantText
+                ringColor: root.glassActive ? (root.active ? root.contentColor : root.subtitleColor) : root.active ? Theme.primary : Theme.surfaceVariantText
 
                 StyledText {
                     anchors.centerIn: parent
@@ -72,6 +74,7 @@ CcTile {
             AudioSliderRow {
                 id: volume
                 width: parent.width
+                host: root.host
                 node: root.node
                 isInput: root.isInput
                 maxVolume: root.maxVolume
@@ -80,6 +83,7 @@ CcTile {
             }
 
             CcAudioDevices {
+                tile: root
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: volume.bottom
