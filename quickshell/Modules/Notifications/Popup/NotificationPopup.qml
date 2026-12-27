@@ -25,7 +25,9 @@ Item {
     readonly property var blurRegion: blur.effectiveRegion
     readonly property bool wantsOverlay: CompositorService.framePeerSurfacesUseOverlayForScreen(win.screen) || (!!notificationData && (SettingsData.notificationOverlayEnabled || notificationData.urgency === NotificationUrgency.Critical))
     readonly property bool connectedFrameMode: CompositorService.usesConnectedFrameChromeForScreen(win.screen)
-    readonly property color popupSurfaceColor: connectedFrameMode ? Theme.notificationConnectedSurface : Theme.notificationFloatingSurface
+    readonly property bool glassActive: !connectedFrameMode && Theme.notificationForegroundLayers
+    readonly property bool critical: (exitSnapshot ?? notificationData)?.urgency === NotificationUrgency.Critical
+    readonly property color popupSurfaceColor: connectedFrameMode ? Theme.notificationConnectedSurface : glassActive ? Theme.glassSurface : Theme.notificationFloatingSurface
     readonly property bool inlineHeightAnimating: heightMotion.running
 
     WindowBlur {
@@ -675,17 +677,15 @@ Item {
             sourceHeight: Math.max(0, content.height - (content.cardInset * 2))
             targetRadius: win.connectedFrameMode ? Theme.connectedSurfaceRadius : NotificationMetrics.popupRadius
             targetColor: win.popupSurfaceColor
-            borderColor: win.notificationData && win.notificationData.urgency === NotificationUrgency.Critical ? Theme.withAlpha(Theme.primary, Theme.stateLayerPressed) : Theme.outlineVariant
-            borderWidth: win.notificationData && win.notificationData.urgency === NotificationUrgency.Critical ? Theme.outlineWidthFocused : 0
+            borderColor: win.critical ? Theme.withAlpha(Theme.primary, Theme.stateLayerPressed) : Theme.outlineVariant
+            borderWidth: win.critical ? Theme.outlineWidthFocused : 0
         }
 
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: content.cardInset
-            radius: win.connectedFrameMode ? Theme.connectedSurfaceRadius : NotificationMetrics.popupRadius
-            color: "transparent"
-            border.color: win.connectedFrameMode ? Theme.withAlpha(BlurService.borderColor, 0) : BlurService.borderColor
-            border.width: win.connectedFrameMode ? 0 : BlurService.borderWidth
+        DGlassRim {
+            id: rim
+            anchors.fill: cardSurface
+            radius: cardSurface.radius
+            shown: win.glassActive && !win.critical
             z: 100
         }
 
@@ -695,6 +695,8 @@ Item {
             anchors.margins: content.cardInset
             radius: win.connectedFrameMode ? Theme.connectedSurfaceRadius : NotificationMetrics.popupRadius
             color: "transparent"
+            border.color: BlurService.standaloneBorderColor
+            border.width: win.connectedFrameMode || win.critical || rim.active ? 0 : BlurService.standaloneBorderWidth
 
             HoverHandler {
                 id: cardHoverHandler
@@ -741,6 +743,7 @@ Item {
                         animateHeight: false
                         outerRadius: win.connectedFrameMode ? Theme.connectedSurfaceRadius : NotificationMetrics.popupRadius
                         color: "transparent"
+                        border.width: win.connectedFrameMode ? Theme.layerOutlineWidth : 0
                         onExpandRequested: win.descriptionExpanded = !win.descriptionExpanded
                         onCloseRequested: win.dismissPopupReliably()
                         onDismissRequested: {

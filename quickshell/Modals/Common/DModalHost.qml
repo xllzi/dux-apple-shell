@@ -763,8 +763,9 @@ Item {
                             shadowEnabled: root.showSurface && !root.frameOwnsConnectedChrome && root.enableShadow && Theme.elevationEnabled && SettingsData.modalElevationEnabled && Quickshell.env("DMS_DISABLE_LAYER") !== "true" && Quickshell.env("DMS_DISABLE_LAYER") !== "1"
                         }
 
-                        Rectangle {
+                        DGlassRim {
                             parent: root._fluidMotionActive ? modalContainer : animatedContent
+                            shown: contentWindow.visible && root.showSurface && !root.frameOwnsConnectedChrome && root.borderWidth === 0
                             anchors.fill: root._fluidMotionActive ? undefined : parent
                             x: root._fluidMotionActive ? root.fluidBody.x : 0
                             y: root._fluidMotionActive ? root.fluidBody.y : 0
@@ -772,9 +773,6 @@ Item {
                             height: root._fluidMotionActive ? root.fluidBody.height : animatedContent.height
                             opacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : 1
                             radius: root.effectiveCornerRadius
-                            color: "transparent"
-                            border.color: root.frameOwnsConnectedChrome ? Theme.withAlpha(BlurService.borderColor, 0) : BlurService.borderColor
-                            border.width: root.frameOwnsConnectedChrome || !root.showSurface ? 0 : BlurService.borderWidth
                             z: 100
                         }
 

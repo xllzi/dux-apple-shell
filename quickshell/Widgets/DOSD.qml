@@ -20,6 +20,8 @@ Item {
     property real osdWidth: Theme.osdHeight
     property real osdHeight: Theme.osdHeight
     property color surfaceColor: Theme.standaloneSurface
+    readonly property bool glassActive: Qt.colorEqual(surfaceColor, Theme.standaloneSurface)
+    readonly property color popupSurfaceColor: glassActive ? Theme.glassSurface : Theme.withAlpha(surfaceColor, Theme.popupTransparency)
     property real surfaceRadius: Theme.fullRadius(alignedWidth, alignedHeight)
     property int animationDuration: Theme.expressiveDurations.expressiveEffects
     property Component sheet: null
@@ -157,7 +159,7 @@ Item {
         id: blur
         targetWindow: root.surface
         applyToWindow: false
-        surfaceColor: Theme.withAlpha(root.surfaceColor, osdContainer.popupSurfaceAlpha)
+        surfaceColor: root.popupSurfaceColor
         readonly property real visibleScale: Math.min(1, osdContainer.scale) * osdContainer.opacity
         blurX: root.frameX + root.shadowBuffer + root.alignedWidth * (1 - visibleScale) * 0.5 - (root.surface?.bandX ?? 0)
         blurY: root.frameY + root.shadowBuffer + root.alignedHeight * (1 - visibleScale) * 0.5 - (root.surface?.bandY ?? 0)
@@ -337,12 +339,12 @@ Item {
             y: root.frameY + root.shadowBuffer
             width: root.alignedWidth
             height: root.alignedHeight
-            visible: !(sheetLoader.item?.opened ?? false)
+            // The sheet renders its own compact copy even before the first frame.
+            visible: !sheetLoader.item
             opacity: root.presented ? 1 : 0
             scale: osdScaleSpring.value
 
             property bool childHovered: false
-            readonly property real popupSurfaceAlpha: Theme.popupTransparency
 
             ElevationShadow {
                 id: bgShadowLayer
@@ -351,7 +353,7 @@ Item {
                 level: Theme.elevationLevel2
                 fallbackOffset: Theme.spacingXS
                 targetRadius: root.surfaceRadius
-                targetColor: Theme.withAlpha(root.surfaceColor, osdContainer.popupSurfaceAlpha)
+                targetColor: root.popupSurfaceColor
                 shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled && Quickshell.env("DMS_DISABLE_LAYER") !== "true" && Quickshell.env("DMS_DISABLE_LAYER") !== "1"
             }
 
@@ -361,7 +363,14 @@ Item {
                 radius: root.surfaceRadius
                 color: "transparent"
                 border.color: BlurService.standaloneBorderColor
-                border.width: BlurService.standaloneBorderWidth
+                border.width: rim.active ? 0 : BlurService.standaloneBorderWidth
+            }
+
+            DGlassRim {
+                id: rim
+                z: 1
+                radius: root.surfaceRadius
+                shown: root.attached && root.glassActive
             }
 
             MouseArea {

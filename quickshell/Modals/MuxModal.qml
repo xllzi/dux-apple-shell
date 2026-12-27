@@ -128,7 +128,6 @@ DModal {
     visible: false
     modalWidth: 600
     modalHeight: 600
-    backgroundColor: Theme.floatingWindowSurface
     enableShadow: true
     keepContentLoaded: true
 

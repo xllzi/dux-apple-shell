@@ -377,10 +377,10 @@ Item {
                 }
                 width: root.effectiveMenuWidth
                 height: root.effectiveMenuHeight
-                color: Theme.readableSurfaceHigh
+                color: root.inlineHost ? Theme.readableSurfaceHigh : Theme.glassSurface
                 radius: root.menuRadius
-                border.color: BlurService.standaloneBorderColor
-                border.width: BlurService.standaloneBorderWidth
+                border.color: root.inlineHost ? BlurService.standaloneBorderColor : Theme.withAlpha(Theme.glassInk, Theme.layerOutlineOpacity)
+                border.width: root.inlineHost || !BlurService.borderWidth ? BlurService.standaloneBorderWidth : 0
                 opacity: root.openState ? 1 : 0
                 transform: Scale {
                     id: openScaleTransform
@@ -431,6 +431,11 @@ Item {
                     targetRadius: parent.radius
                     targetColor: "transparent"
                     shadowEnabled: Theme.elevationEnabled
+                }
+
+                DGlassRim {
+                    shown: root.attached && !root.inlineHost
+                    radius: menuContainer.radius
                 }
 
                 DFlickable {

@@ -192,7 +192,7 @@ Item {
     readonly property var _morphSpringParams: Theme.springPreset(_standardMotion ? "fastSpatial" : "defaultSpatial")
     readonly property real _floatingScaleCollapsed: 0.96
     readonly property real _morphTravelPx: Math.max(1, Math.abs(_frozenMotionX), Math.abs(_frozenMotionY), (1 - Math.min(_floatingScaleCollapsed, Theme.effectScaleCollapsed)) * Math.max(alignedWidth, alignedHeight), _fluidMotionActive ? Math.max(alignedWidth, alignedHeight) : 0)
-    readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : Theme.floatingWindowSurface
+    readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : Theme.glassWindowSurface
     readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth) : Theme.windowRadius
     readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH) : cornerRadius
     readonly property color borderColor: {
@@ -214,6 +214,7 @@ Item {
     readonly property int borderWidth: SettingsData.dankLauncherV2BorderEnabled && !spotlight ? SettingsData.dankLauncherV2BorderThickness : 0
     readonly property color effectiveBorderColor: connectedSurfaceOverride ? Theme.withAlpha(borderColor, 0) : borderColor
     readonly property int effectiveBorderWidth: connectedSurfaceOverride ? 0 : borderWidth
+    readonly property bool showGlassRim: contentWindow.visible && !frameOwnsConnectedChrome && borderWidth === 0
     readonly property int paintedBorderWidth: connected ? (frameOwnsConnectedChrome ? 0 : effectiveBorderWidth) : Math.max(borderWidth, BlurService.borderWidth)
 
     readonly property var shadowLevel: Theme.elevationLevel3
@@ -1068,6 +1069,15 @@ Item {
                                 targetRect: root.fluidTarget
                             }
                         }
+
+                        DGlassRim {
+                            anchors.fill: launcherShadowLayer
+                            scale: launcherShadowLayer.scale
+                            opacity: launcherShadowLayer.opacity
+                            radius: root.cornerRadius
+                            bottomRadius: root.frameBottomRadius
+                            shown: root.showGlassRim
+                        }
                     }
                 }
             }
@@ -1181,6 +1191,7 @@ Item {
                 }
 
                 ElevationShadow {
+                    id: floatingShadowLayer
                     anchors.fill: root._fluidMotionActive ? undefined : contentWrapper
                     x: root.fluidBody.x
                     y: root.fluidBody.y
@@ -1217,17 +1228,11 @@ Item {
                     }
                 }
 
-                Rectangle {
-                    visible: !root.spotlight
-                    anchors.fill: root._fluidMotionActive ? undefined : parent
-                    x: root.fluidBody.x
-                    y: root.fluidBody.y
-                    width: root.fluidBody.width
-                    height: root.fluidBody.height
+                DGlassRim {
+                    anchors.fill: floatingShadowLayer
                     radius: root.cornerRadius
-                    color: "transparent"
-                    border.color: BlurService.borderColor
-                    border.width: BlurService.borderWidth
+                    bottomRadius: root.frameBottomRadius
+                    shown: root.showGlassRim
                 }
             }
         }

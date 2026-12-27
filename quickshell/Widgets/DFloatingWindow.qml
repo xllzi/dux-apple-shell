@@ -13,7 +13,7 @@ FloatingWindow {
 
     default property alias content: contentItem.data
 
-    property color surfaceColor: Theme.floatingWindowSurface
+    property color surfaceColor: Theme.glassWindowSurface
     property bool contentVisible: true
     readonly property var openingScreen: parentWindow ? null : CompositorService.getFocusedScreen()
 

@@ -543,6 +543,7 @@ Singleton {
     readonly property color glassInk: lightSurfaces ? contrastDark : contrastLight
     // Let the compositor supply the color. The quadratic veil passes more of the blurred scene at intermediate opacities.
     readonly property color glassSurface: withAlpha(glassBase, blurLayersActive ? popupTransparency * popupTransparency : 1)
+    readonly property color glassWindowSurface: floatingWindowSynced ? glassSurface : withAlpha(glassBase, blurLayersActive ? floatingWindowTransparency * floatingWindowTransparency : 1)
     readonly property color glassEdge: SettingsData.blurBorderColor === "outline" ? withAlpha(blend(contrastDark, contrastLight, 0.5), DCommon.Style.blurBorderColor.a) : DCommon.Style.blurBorderColor
     readonly property real glassEdgeReflectance: 0.8
     readonly property color readableSurfaceHigh: withAlpha(cardSurface, popupTransparency)

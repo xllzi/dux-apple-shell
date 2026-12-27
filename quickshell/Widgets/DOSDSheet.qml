@@ -137,7 +137,7 @@ Item {
         id: blur
         targetWindow: root.host.surface
         applyToWindow: false
-        surfaceColor: Theme.withAlpha(root.host.surfaceColor, Theme.popupTransparency)
+        surfaceColor: root.host.popupSurfaceColor
         blurX: surface.x
         blurY: surface.y
         blurWidth: surface.opacity < 1 ? 0 : surface.width
@@ -189,7 +189,7 @@ Item {
                 level: Theme.elevationLevel2
                 fallbackOffset: Theme.spacingXS
                 targetRadius: root.surfaceRadius
-                targetColor: Theme.withAlpha(root.host.surfaceColor, Theme.popupTransparency)
+                targetColor: root.host.popupSurfaceColor
                 shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled && Quickshell.env("DMS_DISABLE_LAYER") !== "true" && Quickshell.env("DMS_DISABLE_LAYER") !== "1"
             }
 
@@ -199,7 +199,14 @@ Item {
                 radius: root.surfaceRadius
                 color: "transparent"
                 border.color: BlurService.standaloneBorderColor
-                border.width: BlurService.standaloneBorderWidth
+                border.width: rim.active ? 0 : BlurService.standaloneBorderWidth
+            }
+
+            DGlassRim {
+                id: rim
+                z: 1
+                radius: root.surfaceRadius
+                shown: root.host.glassActive
             }
 
             MouseArea {

@@ -85,6 +85,8 @@ DIdleSurface {
         y: root.surfaceY + root.shadowBuffer - root.bandY
         width: root.toastWidth
         height: root.toastHeight
+        readonly property bool alert: ToastService.currentLevel === ToastService.levelError || ToastService.currentLevel === ToastService.levelWarn
+        readonly property color detailTint: alert ? Theme.contrastLight : Theme.glassInk
         readonly property color surfaceColor: {
             switch (ToastService.currentLevel) {
             case ToastService.levelError:
@@ -92,14 +94,20 @@ DIdleSurface {
             case ToastService.levelWarn:
                 return Theme.warning;
             default:
-                return Theme.readableStandaloneSurface;
+                return Theme.glassSurface;
             }
         }
         color: "transparent"
         radius: Theme.windowRadius
         border.color: BlurService.standaloneBorderColor
-        border.width: BlurService.standaloneBorderWidth
+        border.width: rim.active ? 0 : BlurService.standaloneBorderWidth
         opacity: presented ? 1 : 0
+
+        DGlassRim {
+            id: rim
+            radius: toast.radius
+            shown: root.active && !toast.alert
+        }
 
         Column {
             id: toastContent
@@ -224,7 +232,7 @@ DIdleSurface {
             Rectangle {
                 width: parent.width
                 height: detailsColumn.height + Theme.spacingS * 2
-                color: ToastService.currentDetails.length > 0 ? Qt.rgba(0, 0, 0, 0.2) : "transparent"
+                color: ToastService.currentDetails.length > 0 ? Theme.withAlpha(toast.detailTint, Theme.stateLayerHover) : "transparent"
                 radius: Theme.cornerRadiusS
                 visible: toast.expanded && ToastService.hasDetails
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -336,7 +344,7 @@ DIdleSurface {
                         width: parent.width - Theme.spacingS * 2
                         height: commandText.height + Theme.spacingS
                         anchors.horizontalCenter: parent.horizontalCenter
-                        color: Qt.rgba(0, 0, 0, 0.3)
+                        color: Theme.withAlpha(toast.detailTint, Theme.stateLayerPressed)
                         radius: Theme.cornerRadiusS
                         visible: ToastService.currentCommand.length > 0
 

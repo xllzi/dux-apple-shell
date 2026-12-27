@@ -1,4 +1,7 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.DCommon.Widgets
 
@@ -42,10 +45,14 @@ Item {
         body.parent = hostItem ?? root;
     }
 
-    Rectangle {
+    Item {
         id: body
 
         readonly property var host: root
+        readonly property Region blurRegion: Region {
+            item: root.attached ? body : null
+            radius: card.radius
+        }
         visible: root.attached
         width: root.tooltipWidth
         height: root.tooltipHeight
@@ -63,32 +70,53 @@ Item {
                 return Math.round(Math.max(Theme.spacingS, Math.min(screenHeight - height - Theme.spacingS, root.targetY - height / 2)));
             return Math.round(Math.max(Theme.spacingS, Math.min(screenHeight - height - Theme.spacingS, root.targetY)));
         }
-        clip: true
-        color: Theme.tooltipSurface
-        radius: Theme.cornerRadiusXS
 
         Loader {
-            id: customLoader
-
-            anchors.centerIn: parent
-            width: Math.min(Theme.tooltipMaxWidth, item?.implicitWidth ?? 0)
-            active: root.customContent !== null
-            visible: active
-            sourceComponent: root.customContent
+            anchors.fill: parent
+            active: root.attached && Theme.elevationEnabled
+            sourceComponent: ElevationShadow {
+                level: Theme.elevationLevel1
+                targetRadius: card.radius
+                targetColor: "transparent"
+            }
         }
 
-        StyledText {
-            id: textContent
+        Rectangle {
+            id: card
 
-            anchors.centerIn: parent
-            visible: !customLoader.active
-            text: root.text
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.tooltipText
-            wrapMode: Text.NoWrap
-            maximumLineCount: 1
-            elide: Text.ElideRight
-            width: Math.min(implicitWidth, Theme.tooltipMaxWidth)
+            anchors.fill: parent
+            clip: true
+            color: root.attached ? root.surface.surfaceColor : Theme.tooltipSurface
+            radius: Theme.cornerRadiusXS
+
+            DGlassRim {
+                shown: root.attached
+                radius: card.radius
+            }
+
+            Loader {
+                id: customLoader
+
+                anchors.centerIn: parent
+                width: Math.min(Theme.tooltipMaxWidth, item?.implicitWidth ?? 0)
+                active: root.customContent !== null
+                visible: active
+                sourceComponent: root.customContent
+            }
+
+            StyledText {
+                id: textContent
+
+                anchors.centerIn: parent
+                visible: !customLoader.active
+                text: root.text
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.tooltipText
+                wrapMode: Text.NoWrap
+                maximumLineCount: 1
+                elide: Text.ElideRight
+                width: Math.min(implicitWidth, Theme.tooltipMaxWidth)
+            }
         }
     }
 }

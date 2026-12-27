@@ -28,7 +28,7 @@ Item {
     property int animationDuration: Theme.modalAnimationDuration
     property real animationScaleCollapsed: Theme.popupEnterScale
     property real animationOffset: Theme.spacingL
-    property color backgroundColor: Theme.floatingWindowSurface
+    property color backgroundColor: Theme.glassWindowSurface
     property color borderColor: Theme.outlineVariant
     property real borderWidth: 0
     property real cornerRadius: Theme.windowRadius

@@ -50,9 +50,9 @@ DSettings.SettingsTokens {
     // Pure black keeps the window itself on the black host
     readonly property color paneColor: Theme.lightSurfaces || Theme.pureBlackSurfaces ? "transparent" : Theme.floatingWindowNestedSurface
     readonly property bool sidebarTwoTone: SettingsData.settingsWindowSidebarTone === "two"
-    // One tone runs the pane surface under the sidebar too
-    readonly property color windowSidebarColor: sidebarTwoTone ? sidebarColor : paneColor
-    readonly property color windowPaneColor: paneColor
+    // The window already paints the glass. Only a two-tone sidebar needs another layer.
+    readonly property color windowPaneColor: "transparent"
+    readonly property color windowSidebarColor: sidebarTwoTone && !Theme.pureBlackSurfaces ? Theme.withAlpha(Theme.glassInk, Theme.stateLayerHover * Theme.floatingWindowForegroundAlpha) : windowPaneColor
     readonly property color sidebarRowColor: rowColor
     readonly property color selectedRowColor: Theme.selectedContainer
     readonly property int transitionDuration: Theme.expressiveDurations.expressiveFastSpatial

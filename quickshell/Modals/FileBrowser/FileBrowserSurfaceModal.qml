@@ -35,7 +35,6 @@ DModal {
     layerNamespace: "dms:filebrowser"
     modalWidth: FileBrowserMetrics.pickerWidth
     modalHeight: FileBrowserMetrics.pickerHeight
-    backgroundColor: Theme.floatingWindowSurface
     closeOnEscapeKey: false
     closeOnBackgroundClick: true
     allowStacking: true
