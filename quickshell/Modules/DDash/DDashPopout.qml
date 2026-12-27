@@ -14,6 +14,7 @@ DPopout {
     id: root
 
     layerNamespace: "dms:dash"
+    standaloneGlass: true
     contentHandlesKeys: true
     closesWithSource: false
     resizeMotion: true
@@ -545,9 +546,12 @@ DPopout {
                     entryId: root.activeTabId
                     pageActions: mainContainer.actions
                     floating: !root.docked
+                    glassActive: root.glassActive
                     fadeOut: pages.currentItem?.cardInteracting ?? false
                     // Opaque where blur can't reach.
                     surfaceColor: {
+                        if (root.glassActive && !root.docked)
+                            return Theme.glassBase;
                         const base = root.docked ? root.surfaceColor : Theme.foregroundColor(Theme.cardSurface);
                         return root.docked && root.surfaceBlurred ? base : Theme.withAlpha(base, 1);
                     }

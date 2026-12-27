@@ -7,6 +7,7 @@ DPopout {
     id: appDrawerPopout
 
     layerNamespace: "dms:app-launcher"
+    standaloneGlass: true
 
     property string _pendingMode: ""
     property string _pendingQuery: ""

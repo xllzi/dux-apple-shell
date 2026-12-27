@@ -9,6 +9,7 @@ DPopout {
     id: root
 
     layerNamespace: "dms:notification-center-popout"
+    standaloneGlass: true
     contentHandlesKeys: true
 
     function focusInitial() {
