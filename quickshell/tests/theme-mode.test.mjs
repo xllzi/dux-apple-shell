@@ -41,3 +41,16 @@ test("theme toggles during the mode transition flip the pending mode and report 
     mode.land();
     assert.equal(mode.toggle(), "dark");
 });
+
+test("glass respects local opacity, explicit surface colors and a clear bar without blur", () => {
+    const context = vm.createContext({
+        glassBase: "neutral",
+        blurLayersActive: true,
+        withAlpha: (base, alpha) => ({ base, alpha })
+    });
+    vm.runInContext(functionSource("glassSurfaceFor", "    "), context);
+    assert.deepEqual(context.glassSurfaceFor(0.5), { base: "neutral", alpha: 0.25 });
+    context.blurLayersActive = false;
+    assert.deepEqual(context.glassSurfaceFor(0.5, "custom"), { base: "custom", alpha: 1 });
+    assert.equal(context.glassSurfaceFor(0).alpha, 0);
+});

@@ -80,7 +80,7 @@ Variants {
         WindowBlur {
             id: dockBlur
             targetWindow: dock
-            blurEnabled: !body.usesConnectedFrameChrome
+            blurEnabled: !body.usesConnectedFrameChrome && body.surfaceColor.a > 0
             surfaceColor: body.surfaceColor
             blurX: body.blurX
             blurY: body.blurY

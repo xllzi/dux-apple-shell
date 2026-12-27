@@ -6,7 +6,7 @@ Item {
     id: root
     required property var options
 
-    property color iconColor: Theme.surfaceText
+    property color iconColor: Theme.glassInk
     property real actualIconSize: 40
     property int overflowCount: 0
     property bool overflowExpanded: false
@@ -23,7 +23,7 @@ Item {
         width: actualIconSize
         height: actualIconSize
         radius: Theme.cornerRadius
-        color: Theme.withAlpha(Theme.primary, mouseArea.containsMouse ? 0.2 : 0.1)
+        color: Theme.withAlpha(Theme.glassInk, (root.overflowExpanded ? Theme.stateLayerDrag : Theme.stateLayerPressed) + (mouseArea.containsMouse ? Theme.stateLayerHover : 0))
 
         Behavior on color {
             ColorAnimation {
@@ -60,7 +60,7 @@ Item {
         width: Math.max(18, badgeText.width + 8)
         height: 18
         radius: 9
-        color: Theme.primary
+        color: Theme.glassInk
         z: 10
 
         StyledText {
@@ -69,7 +69,7 @@ Item {
             text: `+${overflowCount}`
             font.pixelSize: Theme.fontSizeSmall
             font.weight: Theme.fontWeightMedium
-            color: Theme.onPrimary
+            color: Theme.glassBase
         }
     }
 

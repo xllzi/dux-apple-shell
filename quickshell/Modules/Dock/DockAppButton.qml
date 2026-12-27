@@ -204,10 +204,12 @@ Item {
     }
 
     Rectangle {
+        readonly property bool tinted: root.options.colorizeActive && root.isWindowFocused
+        readonly property real feedback: !root.isHovered ? 0 : mouseArea.pressed ? Theme.stateLayerPressed : Theme.stateLayerHover
         anchors.fill: parent
         radius: Theme.cornerRadiusS
-        color: Theme.withAlpha(root.activeColor, Theme.stateLayerPressed)
-        visible: root.options.colorizeActive && root.isWindowFocused
+        color: Theme.withAlpha(tinted ? root.activeColor : Theme.glassInk, (tinted ? Theme.stateLayerPressed : 0) + feedback)
+        visible: tinted || root.isHovered
         z: -1
     }
     readonly property color activeColor: {
@@ -232,7 +234,7 @@ Item {
         text: root.windowTitle || root.tooltipText
         elide: Text.ElideRight
         maximumLineCount: 1
-        color: Theme.surfaceText
+        color: Theme.glassInk
         font.pixelSize: Theme.fontSizeSmall
     }
 
@@ -476,9 +478,9 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: Theme.cornerRadius
-            color: Theme.primarySelected
-            border.width: Theme.outlineWidth * 2
-            border.color: Theme.primary
+            color: Theme.withAlpha(Theme.glassInk, Theme.stateLayerDrag)
+            border.width: Theme.outlineWidthFocused
+            border.color: Theme.glassInk
             visible: dragging || (root.receivingApp && !root.isFolder)
             z: -1
         }
@@ -568,7 +570,7 @@ Item {
                 layer.effect: MultiEffect {
                     saturation: 0
                     colorization: 1
-                    colorizationColor: Theme.primary
+                    colorizationColor: Theme.glassInk
                 }
             }
 
@@ -580,10 +582,10 @@ Item {
                     width: actualIconSize
                     height: actualIconSize
                     opacity: root.isMinimized ? 0.4 : 1
-                    color: Theme.surfaceLight
+                    color: Theme.withAlpha(Theme.glassInk, Theme.stateLayerPressed)
                     radius: Theme.cornerRadius
-                    border.width: 1
-                    border.color: Theme.primarySelected
+                    border.width: Theme.outlineWidth
+                    border.color: Theme.withAlpha(Theme.glassInk, Theme.surfaceTextAlpha.a)
 
                     StyledText {
                         anchors.centerIn: parent
@@ -601,7 +603,7 @@ Item {
                             return appName.charAt(0).toUpperCase();
                         }
                         font.pixelSize: Math.max(8, parent.width * 0.35)
-                        color: Theme.primary
+                        color: Theme.glassInk
                         font.weight: Theme.fontWeightMedium
                     }
                 }
@@ -613,7 +615,7 @@ Item {
                 sourceComponent: DIcon {
                     size: actualIconSize
                     name: "sports_esports"
-                    color: Theme.surfaceText
+                    color: Theme.glassInk
                     opacity: root.isMinimized ? 0.4 : 1
                     smoothTransform: root.iconLoadScale > 1
                 }
@@ -687,7 +689,7 @@ Item {
                         return Math.max(2, actualIconSize * 0.05);
                     }
                     radius: height / 2
-                    color: !appData ? "transparent" : (dotFocused ? Theme.primary : Theme.surfaceTextSecondary)
+                    color: !appData ? "transparent" : (dotFocused ? Theme.glassInk : Theme.withAlpha(Theme.glassInk, Theme.surfaceTextSecondary.a))
 
                     Behavior on width {
                         enabled: root.dockApps?.surfaceContext?.live ?? true
@@ -754,7 +756,7 @@ Item {
                     }
                     height: dotFocused ? baseHeight * 3 : baseHeight
                     radius: width / 2
-                    color: !appData ? "transparent" : (dotFocused ? Theme.primary : Theme.surfaceTextSecondary)
+                    color: !appData ? "transparent" : (dotFocused ? Theme.glassInk : Theme.withAlpha(Theme.glassInk, Theme.surfaceTextSecondary.a))
 
                     Behavior on height {
                         enabled: root.dockApps?.surfaceContext?.live ?? true

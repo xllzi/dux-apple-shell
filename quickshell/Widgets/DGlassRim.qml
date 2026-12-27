@@ -10,6 +10,10 @@ Loader {
 
     required property real radius
     property real bottomRadius: radius
+    property real topLeftRadius: radius
+    property real topRightRadius: radius
+    property real bottomLeftRadius: bottomRadius
+    property real bottomRightRadius: bottomRadius
     property bool shown: true
 
     anchors.fill: parent
@@ -37,18 +41,20 @@ Loader {
             PathRectangle {
                 width: rim.width
                 height: rim.height
-                radius: root.radius
-                bottomLeftRadius: root.bottomRadius
-                bottomRightRadius: root.bottomRadius
+                topLeftRadius: root.topLeftRadius
+                topRightRadius: root.topRightRadius
+                bottomLeftRadius: root.bottomLeftRadius
+                bottomRightRadius: root.bottomRightRadius
             }
             PathRectangle {
                 x: rim.inset
                 y: rim.inset
                 width: rim.width - rim.inset * 2
                 height: rim.height - rim.inset * 2
-                radius: Math.max(0, root.radius - rim.inset)
-                bottomLeftRadius: Math.max(0, root.bottomRadius - rim.inset)
-                bottomRightRadius: bottomLeftRadius
+                topLeftRadius: Math.max(0, root.topLeftRadius - rim.inset)
+                topRightRadius: Math.max(0, root.topRightRadius - rim.inset)
+                bottomLeftRadius: Math.max(0, root.bottomLeftRadius - rim.inset)
+                bottomRightRadius: Math.max(0, root.bottomRightRadius - rim.inset)
             }
         }
     }

@@ -772,7 +772,16 @@ Item {
     readonly property color _hostSurface: SettingsData.barSurfaceColor(barConfig)
     readonly property string _barId: barConfig?.id ?? "default"
     readonly property real _backgroundAlpha: SettingsData.barTransparency(barConfig)
-    readonly property color _bgColor: (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? Theme.frameSurfaceColor : Theme.withAlpha(_hostSurface, _backgroundAlpha)
+    // A connected popout or embedded island shares the band's fill even as it opens.
+    readonly property bool _glassActive: !barBackground.frameShapesBar && !hostsIsland && !barPaintsPopouts
+    readonly property color _bgColor: {
+        if (barBackground.frameShapesBar)
+            return Theme.frameSurfaceColor;
+        if (!_glassActive)
+            return Theme.withAlpha(_hostSurface, _backgroundAlpha);
+        const useNeutral = (barConfig?.surfaceColor ?? "default") === "default" && SettingsData.hostSurfaceColor === "default";
+        return Theme.glassSurfaceFor(_backgroundAlpha, useNeutral ? Theme.glassBase : _hostSurface);
+    }
     readonly property real _dpr: CompositorService.getScreenScale(barWindow.screen)
 
     property string screenName: modelData?.name ?? ""

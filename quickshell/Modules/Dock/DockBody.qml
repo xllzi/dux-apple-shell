@@ -203,7 +203,11 @@ FocusScope {
     readonly property real animatedSurfaceRadius: Math.max(0, surfaceMotion.currentTopLeftRadius, surfaceMotion.currentTopRightRadius, surfaceMotion.currentBottomLeftRadius, surfaceMotion.currentBottomRightRadius)
     onAnimatedSurfaceRadiusChanged: dockChromeSync.schedule()
     readonly property real surfaceRadius: config.mode === "taskbar" ? (usesConnectedFrameChrome ? Theme.connectedSurfaceRadius : 0) : Theme.windowRadius
-    readonly property color surfaceColor: usesConnectedFrameChrome ? Theme.connectedSurfaceColor : Theme.withAlpha(Theme.hostSurface, backgroundTransparency)
+    readonly property color surfaceColor: {
+        if (usesConnectedFrameChrome)
+            return Theme.connectedSurfaceColor;
+        return Theme.glassSurfaceFor(backgroundTransparency, SettingsData.hostSurfaceColor === "default" ? Theme.glassBase : Theme.hostSurface);
+    }
     readonly property real surfaceTopLeftRadius: edgeAttached && (dock.config.position === SettingsData.Position.Top || dock.config.position === SettingsData.Position.Left) ? 0 : surfaceRadius
     readonly property real surfaceTopRightRadius: edgeAttached && (dock.config.position === SettingsData.Position.Top || dock.config.position === SettingsData.Position.Right) ? 0 : surfaceRadius
     readonly property real surfaceBottomLeftRadius: edgeAttached && (dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Left) ? 0 : surfaceRadius
@@ -805,10 +809,19 @@ FocusScope {
                     clip: false
 
                     MorphSurface {
+                        id: dockShape
                         motion: surfaceMotion
                         anchors.fill: parent
                         visible: !usesConnectedFrameChrome && (!FrameTransitionState.effectiveConnectedFrameModeActive || dock.reveal || dock.slideRunning)
                         color: dock.surfaceColor
+
+                        DGlassRim {
+                            shown: !dock.edgeAttached && !dock.config.borderEnabled && dock.surfaceColor.a > 0 && (dock.reveal || dock.slideRunning)
+                            radius: dockShape.topLeftRadius
+                            topRightRadius: dockShape.topRightRadius
+                            bottomLeftRadius: dockShape.bottomLeftRadius
+                            bottomRightRadius: dockShape.bottomRightRadius
+                        }
                     }
 
                     Loader {
@@ -849,8 +862,11 @@ FocusScope {
                     y: dockBackground.y - borderThickness
                     width: dockBackground.width + borderThickness * 2
                     height: dockBackground.height + borderThickness * 2
-                    visible: dock.config.borderEnabled && dock.hasApps && !dock.edgeAttached
-                    radius: dock.surfaceRadius + borderThickness
+                    visible: dock.config.borderEnabled && dockShape.visible && !dock.edgeAttached
+                    topLeftRadius: dockShape.topLeftRadius + borderThickness
+                    topRightRadius: dockShape.topRightRadius + borderThickness
+                    bottomLeftRadius: dockShape.bottomLeftRadius + borderThickness
+                    bottomRightRadius: dockShape.bottomRightRadius + borderThickness
                     color: "transparent"
                     border.width: borderThickness
                     border.color: {

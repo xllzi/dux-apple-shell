@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import qs.Common
 import qs.Services
 import qs.Modules.SurfaceWidgets
+import qs.Widgets
 import "BarOutline.js" as BarOutline
 
 Item {
@@ -230,6 +231,15 @@ Item {
         y: Math.max(0, root.axis.isVertical ? (root.alongWings ? motion.currentOffsetAlong : 0) : motion.currentOffsetCross)
         color: root.barWindow._bgColor
         visible: !root.paintedElsewhere
+
+        DGlassRim {
+            // A rectangular rim would cut through the wings or a neighbouring bar.
+            shown: root.barWindow._glassActive && body.color.a > 0 && root.borderWidth === 0 && !root.gothEnabled && !root.startNeighbour && !root.endNeighbour
+            radius: body.topLeftRadius
+            topRightRadius: body.topRightRadius
+            bottomLeftRadius: body.bottomLeftRadius
+            bottomRightRadius: body.bottomRightRadius
+        }
     }
 
     GothCorner {

@@ -541,9 +541,15 @@ Singleton {
     readonly property color readableSurface: withAlpha(hostSurface, popupTransparency)
     readonly property color glassBase: lightSurfaces ? contrastLight : contrastDark
     readonly property color glassInk: lightSurfaces ? contrastDark : contrastLight
+
+    // A clear bar or dock must stay clear even when the compositor cannot blur it.
+    function glassSurfaceFor(opacity, base = glassBase) {
+        return withAlpha(base, blurLayersActive ? opacity * opacity : (opacity > 0 ? 1 : 0));
+    }
+
     // Let the compositor supply the color. The quadratic veil passes more of the blurred scene at intermediate opacities.
-    readonly property color glassSurface: withAlpha(glassBase, blurLayersActive ? popupTransparency * popupTransparency : 1)
-    readonly property color glassWindowSurface: floatingWindowSynced ? glassSurface : withAlpha(glassBase, blurLayersActive ? floatingWindowTransparency * floatingWindowTransparency : 1)
+    readonly property color glassSurface: blurLayersActive ? glassSurfaceFor(popupTransparency) : glassBase
+    readonly property color glassWindowSurface: floatingWindowSynced ? glassSurface : (blurLayersActive ? glassSurfaceFor(floatingWindowTransparency) : glassBase)
     readonly property color glassEdge: SettingsData.blurBorderColor === "outline" ? withAlpha(blend(contrastDark, contrastLight, 0.5), DCommon.Style.blurBorderColor.a) : DCommon.Style.blurBorderColor
     readonly property real glassEdgeReflectance: 0.8
     readonly property color readableSurfaceHigh: withAlpha(cardSurface, popupTransparency)

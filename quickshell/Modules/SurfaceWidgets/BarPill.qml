@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Common
 import qs.Services
@@ -104,10 +106,20 @@ Item {
             return Theme.withAlpha(Theme.primary, opacity);
         }
     }
+    readonly property bool _glassPill: !noBackground && !barConfig?.island && SettingsData.widgetBackgroundColor === "default" && SettingsData.cardSurfaceColor === "default"
     readonly property color defaultFillColor: {
         if (noBackground)
             return "transparent";
-        return BarMetrics.widgetFill(barConfig);
+        if (!_glassPill)
+            return BarMetrics.widgetFill(barConfig);
+
+        const opacity = SettingsData.barWidgetTransparency(barConfig);
+        const host = Theme.glassSurfaceFor(SettingsData.barTransparency(barConfig));
+        // On a clear bar the pill itself is the only backdrop behind its label.
+        if (host.a === 0)
+            return Theme.glassSurfaceFor(opacity);
+        const tone = Theme.blend(Theme.glassBase, Theme.glassInk, Theme.onSurface_12.a * host.a);
+        return Theme.withAlpha(tone, barConfig?.widgetFollowInterfaceStyle === false ? opacity : opacity / 2);
     }
     property color fillColor: defaultFillColor
     readonly property bool shadowEnabled: SettingsData.islandPillsFloat(barConfig) && !noBackground && fillColor.a > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
@@ -361,7 +373,7 @@ Item {
 
                 StateLayer {
                     id: stateLayer
-                    stateColor: Theme.onSurface
+                    stateColor: root._glassPill ? Theme.glassInk : Theme.onSurface
                     topLeftRadius: fill.topLeftRadius
                     topRightRadius: fill.topRightRadius
                     bottomLeftRadius: fill.bottomLeftRadius
@@ -377,7 +389,7 @@ Item {
 
                 DRipple {
                     id: ripple
-                    rippleColor: Theme.surfaceText
+                    rippleColor: root._glassPill ? Theme.glassInk : Theme.surfaceText
                     topLeftRadius: fill.topLeftRadius
                     topRightRadius: fill.topRightRadius
                     bottomLeftRadius: fill.bottomLeftRadius
