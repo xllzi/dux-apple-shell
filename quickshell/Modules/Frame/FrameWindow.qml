@@ -617,8 +617,8 @@ PanelWindow {
         return Math.max(0, Math.min(requested, maxRadius));
     }
 
-    readonly property bool _blurSurfacesActive: BlurService.enabled && SettingsData.frameBlurEnabled && win._frameActive
-    readonly property int _blurCutoutCompensation: Theme.frameSurfaceColor.a <= 0.2 ? 1 : 0
+    readonly property bool _blurSurfacesActive: win.blurServiceEnabled && SettingsData.frameBlurEnabled && win._frameActive && win._surfaceColor.a > 0 && win._surfaceColor.a < 1
+    readonly property int _blurCutoutCompensation: win._surfaceColor.a <= 0.2 ? 1 : 0
     readonly property int _blurCutoutLeft: Math.max(0, win.cutoutLeftInset - win._blurCutoutCompensation)
     readonly property int _blurCutoutTop: Math.max(0, win.cutoutTopInset - win._blurCutoutCompensation)
     readonly property int _blurCutoutRight: Math.min(win._windowRegionWidth, win._windowRegionWidth - win.cutoutRightInset + win._blurCutoutCompensation)
@@ -1057,7 +1057,7 @@ PanelWindow {
 
     function _buildBlur(forceRepublish) {
         try {
-            if (!BlurService.enabled || !SettingsData.frameBlurEnabled || !win._frameActive || !win.visible) {
+            if (!win._blurSurfacesActive || !win.visible) {
                 win.BackgroundEffect.blurRegion = null;
                 return;
             }
@@ -1116,9 +1116,6 @@ PanelWindow {
 
     Connections {
         target: SettingsData
-        function onFrameBlurEnabledChanged() {
-            win._scheduleBlurRebuild();
-        }
         function onFrameEnabledChanged() {
             win._scheduleBlurRebuild();
         }
@@ -1147,7 +1144,7 @@ PanelWindow {
 
     readonly property bool blurServiceEnabled: BlurService.enabled
 
-    onBlurServiceEnabledChanged: _scheduleBlurRebuild()
+    on_BlurSurfacesActiveChanged: _scheduleBlurRebuild()
 
     onVisibleChanged: {
         if (visible) {

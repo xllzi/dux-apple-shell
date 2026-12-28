@@ -233,6 +233,7 @@ PanelWindow {
         barId: root.barId
         anchor: root.anchor
         anchorSnaps: root.dragging
+        blurWanted: root.blurWanted
         freeScale: root.idle ? root.idleScale : 1
         freeOpacity: root.idle ? root.idleOpacity : 1
     }

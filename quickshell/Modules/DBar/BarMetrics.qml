@@ -130,14 +130,29 @@ Singleton {
         case "dim":
             return Theme.surfaceDim;
         }
-        return SettingsData.barSurfaceColor(barConfig);
+        return Theme.barGlassBase(barConfig);
+    }
+
+    // A popout painted by BarChrome shares the exact fill of its bar or satellite.
+    function connectedFill(barConfig) {
+        if (barConfig?.island)
+            return Theme.glassSurfaceFor(SettingsData.islandSatelliteTransparency(barConfig), islandSurface(barConfig));
+        return Theme.glassSurfaceFor(SettingsData.barTransparency(barConfig), Theme.barGlassBase(barConfig));
     }
 
     function widgetFill(barConfig) {
         const transparency = SettingsData.barWidgetTransparency(barConfig);
         if (SettingsData.widgetBackgroundColor === "default" && SettingsData.islandPillsFloat(barConfig))
-            return Theme.withAlpha(islandSurface(barConfig), transparency);
-        return Theme.widgetBackgroundHasAlpha ? Theme.blendAlpha(Theme.widgetBaseBackgroundColor, transparency) : Theme.withAlpha(Theme.widgetBaseBackgroundColor, transparency);
+            return Theme.glassSurfaceFor(transparency, islandSurface(barConfig));
+        if (SettingsData.widgetBackgroundColor !== "default" || SettingsData.cardSurfaceColor !== "default")
+            return Theme.widgetBackgroundHasAlpha ? Theme.blendAlpha(Theme.widgetBaseBackgroundColor, transparency) : Theme.withAlpha(Theme.widgetBaseBackgroundColor, transparency);
+
+        const host = connectedFill(barConfig);
+        // On a clear bar the pill itself is the only backdrop behind its label.
+        if (host.a === 0)
+            return Theme.glassSurfaceFor(transparency);
+        const tone = Theme.blend(Theme.glassBase, Theme.glassInk, Theme.onSurface_12.a * host.a);
+        return Theme.withAlpha(tone, barConfig?.widgetFollowInterfaceStyle === false ? transparency : transparency / 2);
     }
 
     function compactFaceThickness(compact) {

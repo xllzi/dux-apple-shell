@@ -543,8 +543,14 @@ Singleton {
     readonly property color glassInk: lightSurfaces ? contrastDark : contrastLight
 
     // A clear bar or dock must stay clear even when the compositor cannot blur it.
-    function glassSurfaceFor(opacity, base = glassBase) {
-        return withAlpha(base, blurLayersActive ? opacity * opacity : (opacity > 0 ? 1 : 0));
+    function glassSurfaceFor(opacity, base = glassBase, blurEnabled = true) {
+        return withAlpha(base, blurLayersActive && blurEnabled ? opacity * opacity : (opacity > 0 ? 1 : 0));
+    }
+
+    function barGlassBase(config) {
+        if ((config?.surfaceColor ?? "default") === "default" && SettingsData.hostSurfaceColor === "default")
+            return glassBase;
+        return SettingsData.barSurfaceColor(config);
     }
 
     // Let the compositor supply the color. The quadratic veil passes more of the blurred scene at intermediate opacities.
@@ -1071,12 +1077,12 @@ Singleton {
             return 12;
         return FrameTransitionState.effectiveConnectedFrameModeActive ? frameRadius : windowRadius;
     }
-    readonly property color connectedSurfaceColor: {
+    readonly property color frameSurfaceColor: {
         if (typeof SettingsData === "undefined")
-            return withAlpha(hostSurface, popupTransparency);
-        return isConnectedEffect ? frameSurfaceColor : withAlpha(hostSurface, popupTransparency);
+            return glassSurface;
+        return glassSurfaceFor(SettingsData.frameSurfaceOpacity, barGlassBase(SettingsData.frameBarConfig), SettingsData.frameBlurEnabled);
     }
-    readonly property color frameSurfaceColor: typeof SettingsData === "undefined" ? withAlpha(hostSurface, popupTransparency) : withAlpha(SettingsData.frameSurfaceBase, SettingsData.frameSurfaceOpacity)
+    readonly property color connectedSurfaceColor: isConnectedEffect ? frameSurfaceColor : glassSurface
     readonly property real connectedSurfaceRadius: isConnectedEffect ? connectedCornerRadius : windowRadius
     readonly property bool connectedSurfaceBlurEnabled: (typeof SettingsData === "undefined") ? true : (!isConnectedEffect || SettingsData.frameBlurEnabled)
     readonly property real effectScaleCollapsed: AnimVariants.effectScaleCollapsed

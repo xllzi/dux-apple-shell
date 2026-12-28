@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Modules.DBar
 import qs.Services
 
 Item {
@@ -111,8 +112,15 @@ Item {
     property bool standaloneGlass: false
     readonly property bool glassActive: standaloneGlass && !_resolvedConnected
     // Whether the surface sits on blur while open, steady through open and close.
-    readonly property bool surfaceBlurred: Theme.blurLayersActive && surfaceColor.a < 1 && (!usesConnectedSurfaceChrome || Theme.connectedSurfaceBlurEnabled)
-    readonly property color surfaceColor: usesConnectedSurfaceChrome ? Theme.connectedSurfaceColor : glassActive ? Theme.glassSurface : Theme.readableSurface
+    readonly property bool surfaceBlurred: Theme.blurLayersActive && surfaceColor.a < 1 && (!usesConnectedSurfaceChrome || (surfaceColor.a > 0 && Theme.connectedSurfaceBlurEnabled))
+    readonly property color surfaceColor: {
+        if (!usesConnectedSurfaceChrome)
+            return glassActive ? Theme.glassSurface : Theme.readableSurface;
+        // Both the shared surface and the local fallback follow the live bar's overrides.
+        if (Theme.isConnectedEffect)
+            return Theme.connectedSurfaceColor;
+        return BarMetrics.connectedFill(SettingsData.getBarConfig(storedBarConfig?.id) ?? storedBarConfig);
+    }
     readonly property real screenWidth: impl.item ? impl.item.screenWidth : 0
     readonly property real screenHeight: impl.item ? impl.item.screenHeight : 0
     readonly property real alignedX: impl.item ? impl.item.alignedX : 0

@@ -213,11 +213,13 @@ ShaderEffect {
     readonly property var _lead: _satellite(leading)
     readonly property var _trail: _satellite(trailing)
     readonly property var _level: Theme.elevationLevel2
-    // The joined shape is one surface, so it keeps a shadow if either half has one.
+    // The joined shape inherits the bar's shadow. Only a newly introduced shadow fades in.
+    readonly property BarSurface _bar: leading as BarSurface
     readonly property bool _shadow: Theme.elevationEnabled && popoutActive && (SettingsData.popoutElevationEnabled || SettingsData.barElevationEnabled)
+    readonly property real _shadowOpacity: !_shadow ? 0 : _bar?.shadowEnabled ? 1 : emerged
     readonly property string _shadowDirection: Theme.elevationLightDirection === "autoBar" ? barSide : Theme.elevationLightDirection
-    readonly property color _shadowTint: Theme.elevationShadowColor(_level)
-    readonly property var _ambient: Theme.elevationAmbient(_level)
+    readonly property color _shadowTint: _bar?.shadowEnabled ? _bar.shadowColor : Theme.elevationShadowColor(_level)
+    readonly property var _ambient: Theme.elevationAmbient(_bar?.shadowEnabled && _bar.hasPerBarOverride ? null : _level)
     readonly property real _shadowReach: !_shadow ? 0 : Math.max(shadowParam.x + shadowParam.y + Math.hypot(shadowParam.z, shadowParam.w), ambientParam.x + ambientParam.y)
     readonly property real _reach: Math.max(edgeRadius, joinRadius, endRadiusStart, endRadiusEnd) + _shadowReach + 1
 
@@ -254,9 +256,13 @@ ShaderEffect {
     property vector4d viewPx: Qt.vector4d(paintBounds.x, paintBounds.y, windowWidth, windowHeight)
     property vector4d surfaceColor: Qt.vector4d(fillColor.r, fillColor.g, fillColor.b, fillColor.a)
     property vector4d borderColor: Qt.vector4d(outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a)
-    property vector4d shadowColor: Qt.vector4d(_shadowTint.r, _shadowTint.g, _shadowTint.b, _shadow ? _shadowTint.a * emerged : 0)
-    property vector4d shadowParam: Qt.vector4d(Math.max(0, _level.blurPx), Math.max(0, _level.spreadPx), Theme.elevationOffsetXFor(_level, _shadowDirection, Theme.spacingXS), Theme.elevationOffsetYFor(_level, _shadowDirection, Theme.spacingXS))
-    property vector4d ambientParam: Qt.vector4d(_ambient.blurPx, _ambient.spreadPx, _shadow ? _ambient.alpha * emerged : 0, 0)
+    property vector4d shadowColor: Qt.vector4d(_shadowTint.r, _shadowTint.g, _shadowTint.b, _shadowTint.a * _shadowOpacity)
+    property vector4d shadowParam: {
+        if (_bar?.shadowEnabled)
+            return Qt.vector4d(_bar.shadowBlurPx, _bar.hasPerBarOverride ? 0 : _level.spreadPx, _bar.shadowOffsetX, _bar.shadowOffsetY);
+        return Qt.vector4d(Math.max(0, _level.blurPx), Math.max(0, _level.spreadPx), Theme.elevationOffsetXFor(_level, _shadowDirection, Theme.spacingXS), Theme.elevationOffsetYFor(_level, _shadowDirection, Theme.spacingXS));
+    }
+    property vector4d ambientParam: Qt.vector4d(_ambient.blurPx, _ambient.spreadPx, _ambient.alpha * _shadowOpacity, 0)
     property vector4d edgeParam: Qt.vector4d(barSide === "top" ? 0 : (barSide === "bottom" ? 1 : (barSide === "left" ? 2 : 3)), edgeRadius, _joinRadius(true), _joinRadius(false))
     property vector4d endParam: Qt.vector4d(horizontal ? originX : originY, (horizontal ? originX : originY) + alongExtent, endRadiusStart, endRadiusEnd)
     property vector4d leadRect: _lead.rect

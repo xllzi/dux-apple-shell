@@ -54,3 +54,23 @@ test("glass respects local opacity, explicit surface colors and a clear bar with
     assert.deepEqual(context.glassSurfaceFor(0.5, "custom"), { base: "custom", alpha: 1 });
     assert.equal(context.glassSurfaceFor(0).alpha, 0);
 });
+
+test("connected surfaces share the bar override and respect a frame-only blur opt-out", () => {
+    const context = vm.createContext({
+        glassBase: "neutral",
+        blurLayersActive: true,
+        withAlpha: (base, alpha) => ({ base, alpha }),
+        SettingsData: {
+            hostSurfaceColor: "default",
+            barSurfaceColor: config => config?.surfaceCustomColor ?? "host"
+        }
+    });
+    vm.runInContext(functionSource("glassSurfaceFor", "    "), context);
+    const surface = (config, blur) => context.glassSurfaceFor(0.5, context.barGlassBase(config), blur);
+    assert.equal(context.glassSurfaceFor(0.5, "custom", false).alpha, 1);
+    vm.runInContext(functionSource("barGlassBase", "    "), context);
+    assert.deepEqual(surface(null, true), { base: "neutral", alpha: 0.25 });
+    context.SettingsData.hostSurfaceColor = "custom";
+    assert.deepEqual(surface(null, false), { base: "host", alpha: 1 });
+    assert.deepEqual(surface({ surfaceColor: "custom", surfaceCustomColor: "green" }, true), { base: "green", alpha: 0.25 });
+});

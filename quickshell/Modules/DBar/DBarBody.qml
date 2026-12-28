@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Common
+import qs.Modules.DBar
 import qs.Modules.DIsland
 import qs.Services
 import qs.Widgets
@@ -47,14 +48,6 @@ Item {
     readonly property real islandSatelliteGap: isIsland ? SettingsData.islandSetting(barConfig, "islandSatelliteGap") : 0
     readonly property bool islandSatelliteBackground: isIsland && SettingsData.islandSetting(barConfig, "islandSatelliteBackground")
     readonly property real islandGothRadius: isIsland ? _wingR : 0
-    readonly property color islandSurfaceColor: {
-        if (islandHost)
-            return islandHost.surfaceColor;
-        if (!isIsland)
-            return Theme.hostSurface;
-        return BarMetrics.islandSurface(barConfig);
-    }
-    readonly property real islandSatelliteOpacity: isIsland ? SettingsData.islandSatelliteTransparency(barConfig) : 1
     readonly property real islandChromePad: isIsland ? Theme.snap((barConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault) + Theme.spacingXS, _dpr) : 0
     readonly property real islandChromeInset: islandSatelliteBackground ? islandChromePad : 0
     readonly property real islandSatelliteSweep: islandSatelliteBackground && SettingsData.islandSetting(barConfig, "islandSatelliteGothCorners") ? islandGothRadius : 0
@@ -609,10 +602,11 @@ Item {
         id: barBlur
         visible: false
 
-        readonly property bool barHasTransparency: !barWindow.isIsland && barWindow._backgroundAlpha > 0 && barWindow._backgroundAlpha < 1
+        readonly property bool translucent: barWindow._bgColor.a > 0 && barWindow._bgColor.a < 1
+        readonly property bool barHasTransparency: !barWindow.isIsland && translucent
         readonly property bool islandTranslucent: !!barWindow.islandHost && barWindow.islandHost.surfaceOpacity > 0 && barWindow.islandHost.surfaceOpacity < 1
         readonly property bool islandNotch: barWindow.islandHost?.notch ?? false
-        readonly property bool satelliteTranslucent: barWindow.islandSatelliteBackground && barWindow.islandSatellitesEnabled && barWindow.islandSatelliteOpacity > 0 && barWindow.islandSatelliteOpacity < 1
+        readonly property bool satelliteTranslucent: barWindow.islandSatelliteBackground && barWindow.islandSatellitesEnabled && translucent
 
         function rebuild() {
             teardown();
@@ -769,19 +763,8 @@ Item {
 
     readonly property bool isVertical: axis.isVertical
 
-    readonly property color _hostSurface: SettingsData.barSurfaceColor(barConfig)
     readonly property string _barId: barConfig?.id ?? "default"
-    readonly property real _backgroundAlpha: SettingsData.barTransparency(barConfig)
-    // A connected popout or embedded island shares the band's fill even as it opens.
-    readonly property bool _glassActive: !barBackground.frameShapesBar && !hostsIsland && !barPaintsPopouts
-    readonly property color _bgColor: {
-        if (barBackground.frameShapesBar)
-            return Theme.frameSurfaceColor;
-        if (!_glassActive)
-            return Theme.withAlpha(_hostSurface, _backgroundAlpha);
-        const useNeutral = (barConfig?.surfaceColor ?? "default") === "default" && SettingsData.hostSurfaceColor === "default";
-        return Theme.glassSurfaceFor(_backgroundAlpha, useNeutral ? Theme.glassBase : _hostSurface);
-    }
+    readonly property color _bgColor: barBackground.frameShapesBar ? Theme.frameSurfaceColor : BarMetrics.connectedFill(barConfig)
     readonly property real _dpr: CompositorService.getScreenScale(barWindow.screen)
 
     property string screenName: modelData?.name ?? ""
@@ -1267,6 +1250,7 @@ Item {
             const trayOpen = rootWindow.systemTrayMenuOpen;
 
             const origin = activePopout?.sourceRegistration?.context;
+            barBackground.localJoin = !!(activePopout?.usesConnectedSurfaceChrome && !activePopout.frameOwnsConnectedChrome && activePopout.storedBarConfig?.id === barConfig?.id);
             const hasVisiblePopout = activePopout?.shouldBeVisible && (!origin || (origin.kind === "bar" && origin.barId === barConfig?.id));
             topBarCore.hasActivePopout = !!(hasVisiblePopout || activeTrayMenu || trayOpen);
         }
@@ -1427,14 +1411,14 @@ Item {
                         windowHeight: barWindow.height
                         alongExtent: barWindow.isVertical ? barUnitInset.height : barUnitInset.width
                         dpr: barWindow._dpr
-                        fillColor: barWindow.isIsland ? Theme.withAlpha(barWindow.islandSurfaceColor, barWindow.islandSatelliteOpacity) : barWindow._bgColor
+                        fillColor: barWindow._bgColor
                         edgeRadius: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (barChromeLoader.touchesEdge ? barBackground.wing : 0)
                         endRadiusStart: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && barBackground.leadingWing.shaped ? barBackground.wing : 0)
                         endRadiusEnd: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && barBackground.trailingWing.shaped ? barBackground.wing : 0)
                         cornerRadius: barWindow.isIsland ? leadingSatelliteSurface.cornerR : barBackground.farRadius
                         nearRadius: barWindow.isIsland ? 0 : barBackground.nearRadius
-                        outlineColor: barWindow.isIsland ? "transparent" : barBackground.borderColor
-                        borderWidth: barWindow.isIsland ? 0 : barBackground.borderWidth
+                        outlineColor: barWindow.isIsland ? Theme.glassEdge : barBackground.borderColor
+                        borderWidth: barWindow.isIsland ? BlurService.borderWidth : barBackground.borderWidth
                     }
                 }
 
@@ -1506,8 +1490,8 @@ Item {
                         barConfig: barWindow.renderBarConfig
                         visible: !frameShapesBar && !barWindow.isIsland
                         paintedElsewhere: barChromeLoader.joined
-                        wingsPaintedElsewhere: barChromeLoader.joined && barChromeLoader.touchesEdge
-                        shadowFade: barChromeLoader.joined ? barChromeLoader.item.emerged : 0
+                        // End fillets follow the bar unit, but the long edge fillets meet the screen.
+                        wingsPaintedElsewhere: barChromeLoader.joined && (!alongWings || barChromeLoader.touchesEdge)
                         onGothEnabledChanged: _blurRebuildTimer.restart()
                         onWingChanged: barWindow.refreshBlurRegion()
                         onMotionRunningChanged: {
@@ -1531,7 +1515,7 @@ Item {
                         pad: barWindow.islandChromePad
                         sweep: barWindow.islandGothRadius
                         gothEnabled: barWindow.isIsland && SettingsData.islandSetting(barConfig, "islandSatelliteGothCorners")
-                        fillColor: Theme.withAlpha(barWindow.islandSurfaceColor, barWindow.islandSatelliteOpacity)
+                        fillColor: barWindow._bgColor
                         dpr: barWindow._dpr
                         clearEdge: barWindow.islandSatellitesClipToIsland ? barWindow.islandHost.currentAlongPos - barWindow.islandSatelliteGap - barWindow.islandFlareClearance - (barWindow.isVertical ? barUnitInset.y : barUnitInset.x) : NaN
                     }
@@ -1552,7 +1536,7 @@ Item {
                         pad: barWindow.islandChromePad
                         sweep: barWindow.islandGothRadius
                         gothEnabled: barWindow.isIsland && SettingsData.islandSetting(barConfig, "islandSatelliteGothCorners")
-                        fillColor: Theme.withAlpha(barWindow.islandSurfaceColor, barWindow.islandSatelliteOpacity)
+                        fillColor: barWindow._bgColor
                         dpr: barWindow._dpr
                         clearEdge: barWindow.islandSatellitesClipToIsland ? barWindow.islandHost.currentAlongPos + barWindow.islandHost.currentVisualAlong + barWindow.islandSatelliteGap + barWindow.islandFlareClearance - (barWindow.isVertical ? barUnitInset.y : barUnitInset.x) : NaN
                     }

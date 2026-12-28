@@ -13,9 +13,8 @@ Item {
     required property var axis
     required property var barConfig
     property bool paintedElsewhere: false
+    property bool localJoin: false
     property bool wingsPaintedElsewhere: false
-    // How far a connected popout has emerged; the chrome casts the joined shadow instead.
-    property real shadowFade: 0
 
     readonly property bool frameShapesBar: FrameTransitionState.effectiveFrameEnabled && barWindow.usesFrameBarChrome
     readonly property bool gothEnabled: (barConfig?.gothCornersEnabled ?? false) && !(barWindow.flattenForMaximizedWindow && barWindow.hasMaximizedToplevel)
@@ -58,7 +57,7 @@ Item {
     readonly property alias leadingWing: leadingWing
     readonly property alias trailingWing: trailingWing
     readonly property real borderWidth: border.active ? border.thickness : 0
-    readonly property color borderColor: Theme.withAlpha(border.baseColor, barConfig?.borderOpacity ?? 1.0)
+    readonly property color borderColor: border.glassEdge ? Theme.glassEdge : Theme.withAlpha(border.baseColor, barConfig?.borderOpacity ?? 1.0)
 
     readonly property bool hasPerBarOverride: (barConfig?.shadowIntensity ?? 0) > 0
     readonly property var elevLevel: BarMetrics.elevationLevel
@@ -203,8 +202,9 @@ Item {
     }
 
     ElevationShadow {
-        visible: root.shadowEnabled && root.width > 0 && root.height > 0
-        opacity: 1 - root.shadowFade
+        visible: !root.paintedElsewhere && !root.localJoin && root.shadowEnabled && root.width > 0 && root.height > 0
+        // The joined shader weights its shadow by the opacity of the whole surface.
+        opacity: (root.barWindow.barPaintsPopouts ? body.color.a : 1) * (1 - (root.barWindow.islandHost?.surface.morphProgress ?? 0))
         x: body.x
         y: body.y
         width: body.width
@@ -234,7 +234,7 @@ Item {
 
         DGlassRim {
             // A rectangular rim would cut through the wings or a neighbouring bar.
-            shown: root.barWindow._glassActive && body.color.a > 0 && root.borderWidth === 0 && !root.gothEnabled && !root.startNeighbour && !root.endNeighbour
+            shown: !root.barWindow.hostsIsland && body.color.a > 0 && root.borderWidth === 0 && !root.gothEnabled && !root.startNeighbour && !root.endNeighbour
             radius: body.topLeftRadius
             topRightRadius: body.topRightRadius
             bottomLeftRadius: body.bottomLeftRadius
@@ -270,7 +270,9 @@ Item {
 
     Loader {
         id: border
-        readonly property real thickness: Theme.snap(Math.max(Theme.outlineWidth, barConfig?.borderThickness ?? Theme.outlineWidth), CompositorService.getScreenScale(root.barWindow.screen))
+        // BarChrome has a single stroke uniform. Keep its colour and weight while the popout is closed.
+        readonly property bool glassEdge: !root.barConfig?.borderEnabled && root.barWindow.barPaintsPopouts && !root.barWindow.hostsIsland && BlurService.borderWidth > 0 && Theme.glassEdge.a > 0
+        readonly property real thickness: glassEdge ? BlurService.borderWidth : Theme.snap(Math.max(Theme.outlineWidth, barConfig?.borderThickness ?? Theme.outlineWidth), CompositorService.getScreenScale(root.barWindow.screen))
         readonly property string colorKey: barConfig?.borderColor || "surfaceText"
         readonly property color baseColor: colorKey === "surfaceText" ? Theme.surfaceText : colorKey === "primary" ? Theme.primary : Theme.secondary
         readonly property bool showFullBorder: (barConfig?.spacing ?? 4) > 0
@@ -304,8 +306,8 @@ Item {
         })
         z: 100
         anchors.fill: parent
-        visible: !root.paintedElsewhere
-        active: barConfig?.borderEnabled ?? false
+        visible: !root.paintedElsewhere && !(root.localJoin && glassEdge)
+        active: glassEdge || (root.barConfig?.borderEnabled ?? false)
         sourceComponent: Shape {
             preferredRendererType: Shape.CurveRenderer
 

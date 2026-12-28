@@ -4,7 +4,6 @@ import qs.Modules.SurfaceWidgets
 import QtQuick
 import Quickshell
 import qs.Common
-import qs.Modules.DDash
 import qs.Modules.DIsland.Activities
 import qs.Services
 import qs.Widgets
@@ -26,10 +25,10 @@ Item {
     property real springMass: 1
     property real hostOriginX: 0
     property real hostOriginY: 0
-    property string palette: "default"
     property bool highContrast: false
     property real transparency: 1
-    property color surfaceBase: Theme.hostSurface
+    property bool blurWanted: true
+    property color surfaceColor: Theme.glassBase
     property string requestedWindow: ""
     property string requestedScreenshotMode: ""
     property bool freeMode: false
@@ -58,24 +57,12 @@ Item {
     // Flush with the screen edge, with concave flares where it meets it.
     property bool notch: false
     property real notchRadius: Theme.windowRadius
-    property color bandColor: Theme.hostSurface
+    property color bandColor: Theme.glassSurface
     property bool compactBackground: false
     property color compactBackgroundColor: "transparent"
     readonly property bool embedded: root.chrome !== "own"
     readonly property bool chromeless: root.chrome === "none"
 
-    readonly property color surfaceColor: {
-        if (root.highContrast)
-            return Theme.highContrastSurface;
-        switch (root.palette) {
-        case "bright":
-            return Theme.surfaceBright;
-        case "dim":
-            return Theme.surfaceDim;
-        }
-        return root.surfaceBase;
-    }
-    readonly property bool popupStyled: root.controller.expanded
     readonly property real islandOpacity: Math.max(0, Math.min(1, root.transparency))
     readonly property bool activityColors: SettingsData.islandSetting(root.controller.barConfig, "islandActivityColors")
     readonly property var liveActivity: root.controller.liveActive ? root.controller.liveEntry : null
@@ -95,9 +82,11 @@ Item {
     readonly property color surfaceForeground: root.ownColor ? root.controller.roleForeground(root.surfaceRole) : Theme.surfaceText
     readonly property color activityForeground: !root.highContrast && root.activityColors && root.liveActivity?.foreground ? root.controller.roleForeground(root.liveActivity.foreground) : root.surfaceForeground
     readonly property color effectiveSurfaceColor: {
-        if (root.ownColor)
-            return Theme.withAlpha(root.controller.roleFill(root.surfaceRole), root.islandOpacity);
-        return root.embedded ? root.bandColor : root.highContrast ? Theme.highContrastSurface : Theme.withAlpha(root.surfaceColor, root.islandOpacity);
+        if (root.embedded && !root.ownColor)
+            return root.bandColor;
+        if (root.highContrast)
+            return Theme.highContrastSurface;
+        return Theme.glassSurfaceFor(root.islandOpacity, root.ownColor ? root.controller.roleFill(root.surfaceRole) : root.surfaceColor, root.blurWanted);
     }
     readonly property real surfaceOpacity: root.effectiveSurfaceColor.a
     readonly property bool shadowEnabled: !root.chromeless && root.surfaceOpacity > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
@@ -441,12 +430,15 @@ Item {
         y: root.currentVisualY
         width: root.currentVisualWidth
         height: root.currentVisualHeight
-        // Embedded, the band already paints the in-band strip; overhangFill draws the rest, so a translucent band never double-alphas.
-        color: root.embedded && !root.ownColor ? "transparent" : root.effectiveSurfaceColor
-        border.width: root.notificationAccentColor !== "transparent" ? 1.5 : root.embedded ? 0 : (root.highContrast ? 2 : (root.popupStyled && !root.notch ? BlurService.borderWidth : 0))
-        border.color: root.notificationAccentColor !== "transparent" ? root.notificationAccentColor : (root.highContrast ? Theme.outlineStrong : (root.popupStyled && !root.notch ? BlurService.borderColor : "transparent"))
+        // Animate the fill once so the notch and its corners cannot drift apart.
+        readonly property bool paintsBody: !root.embedded || root.ownColor
+        property color fill: root.effectiveSurfaceColor
+        color: paintsBody ? fill : "transparent"
+        border.width: root.notificationAccentColor.a > 0 ? 1.5 : root.highContrast ? Theme.outlineWidthFocused : 0
+        border.color: root.notificationAccentColor.a > 0 ? root.notificationAccentColor : root.highContrast ? Theme.outlineStrong : "transparent"
 
-        Behavior on color {
+        Behavior on fill {
+            enabled: island.paintsBody
             ColorAnimation {
                 duration: root.reducedMotion ? 0 : Theme.expressiveDurations.expressiveFastEffects
                 easing.type: Easing.BezierSpline
@@ -460,6 +452,14 @@ Item {
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
             }
+        }
+
+        DGlassRim {
+            shown: !root.embedded && !root.notch && island.color.a > 0 && island.border.width === 0
+            radius: island.topLeftRadius
+            topRightRadius: island.topRightRadius
+            bottomLeftRadius: island.bottomLeftRadius
+            bottomRightRadius: island.bottomRightRadius
         }
 
         Rectangle {
@@ -647,12 +647,14 @@ Item {
                     MorphSurface {
                         id: overhang
 
+                        // An explicit role already paints the full island, including this overhang.
+                        visible: !island.paintsBody
                         motion: root.surfaceMotion
                         x: root.currentVisualX - overhangClip.x
                         y: root.currentVisualY - overhangClip.y
                         width: root.currentVisualWidth
                         height: root.currentVisualHeight
-                        color: root.effectiveSurfaceColor
+                        color: island.fill
                     }
                 }
             }
@@ -663,7 +665,7 @@ Item {
                 visible: root.joinRadius > 0 && root.joinCrossRadius > 0
                 radiusX: root.isVertical ? root.joinCrossRadius : root.joinRadius
                 radiusY: root.isVertical ? root.joinRadius : root.joinCrossRadius
-                color: root.effectiveSurfaceColor
+                color: island.fill
                 corner: root.isVertical ? (root.farEdge ? "topLeft" : "topRight") : (root.farEdge ? "topLeft" : "bottomLeft")
                 x: root.isVertical ? (root.farEdge ? root.joinCross - radiusX : root.joinCross) : root.currentVisualX - radiusX
                 y: root.isVertical ? root.currentVisualY - radiusY : (root.farEdge ? root.joinCross - radiusY : root.joinCross)
@@ -675,7 +677,7 @@ Item {
                 visible: root.joinRadius > 0 && root.joinCrossRadius > 0
                 radiusX: root.isVertical ? root.joinCrossRadius : root.joinRadius
                 radiusY: root.isVertical ? root.joinRadius : root.joinCrossRadius
-                color: root.effectiveSurfaceColor
+                color: island.fill
                 corner: root.isVertical ? (root.farEdge ? "bottomLeft" : "bottomRight") : (root.farEdge ? "topRight" : "bottomRight")
                 x: root.isVertical ? (root.farEdge ? root.joinCross - radiusX : root.joinCross) : root.currentVisualX + root.currentVisualWidth
                 y: root.isVertical ? root.currentVisualY + root.currentVisualHeight : (root.farEdge ? root.joinCross - radiusY : root.joinCross)

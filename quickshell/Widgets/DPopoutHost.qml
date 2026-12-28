@@ -294,7 +294,7 @@ Item {
             "bodyRect": bodyRect,
             "animationOffset": animationOffset,
             "scale": 1,
-            "opacity": Theme.connectedSurfaceColor.a,
+            "opacity": root.popoutHandle.surfaceColor.a,
             "bodyX": bodyX,
             "bodyY": bodyY,
             "bodyW": bodyW,
@@ -1653,7 +1653,7 @@ Item {
             readonly property alias contentWrapper: contentWrapper
             readonly property alias blur: popoutBlur
             readonly property real surfaceRadius: root.usesConnectedSurfaceChrome ? Theme.connectedSurfaceRadius : Theme.windowRadius
-            readonly property color surfaceColor: root.usesConnectedSurfaceChrome ? Theme.connectedSurfaceColor : Theme.readableSurface
+            readonly property color surfaceColor: root.popoutHandle.surfaceColor
             readonly property color surfaceBorderColor: root.usesConnectedSurfaceChrome ? Theme.withAlpha(BlurService.borderColor, 0) : BlurService.borderColor
             readonly property real surfaceBorderWidth: root.usesConnectedSurfaceChrome ? 0 : BlurService.borderWidth
             readonly property real surfaceTopLeftRadius: root.usesConnectedSurfaceChrome && (contentContainer.barTop || contentContainer.barLeft) ? 0 : surfaceRadius
@@ -1668,7 +1668,7 @@ Item {
                 applyToWindow: false
                 // The frame or bar blurs a connected body it owns; a side surface lives in this window and still needs its own.
                 readonly property bool bodyBlurred: !root.frameOwnsConnectedChrome
-                blurEnabled: (bodyBlurred || root.sideBlurShown !== null) && (!root.usesConnectedSurfaceChrome || Theme.connectedSurfaceBlurEnabled)
+                blurEnabled: (bodyBlurred || root.sideBlurShown !== null) && (!root.usesConnectedSurfaceChrome || (chrome.surfaceColor.a > 0 && Theme.connectedSurfaceBlurEnabled))
                 surfaceColor: chrome.surfaceColor
 
                 readonly property real s: Math.min(1, contentContainer.scaleValue)
@@ -1693,14 +1693,8 @@ Item {
 
                 readonly property bool shouldClip: root.directionalRevealActive || root.usesConnectedSurfaceChrome
                 readonly property real clipOversize: 1000
-                // inputMargin is only non-zero while a grid is being edited; let its chrome cross the connected edge instead of clipping it.
-                readonly property real connectedClipAllowance: {
-                    if (!root.usesConnectedSurfaceChrome)
-                        return 0;
-                    if (root.frameOwnsConnectedChrome)
-                        return root.inputMargin;
-                    return -Theme.connectedCornerRadius + root.inputMargin;
-                }
+                // The local shader starts at the bar edge. Its fillets extend along the edge, not into the body.
+                readonly property real connectedClipAllowance: root.usesConnectedSurfaceChrome ? root.inputMargin : 0
 
                 clip: shouldClip
 

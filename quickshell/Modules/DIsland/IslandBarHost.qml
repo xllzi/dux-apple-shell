@@ -33,7 +33,8 @@ Item {
     property real bandAlongEnd: root.isVertical ? root.height : root.width
     // The frame window never resizes for the sheet, whatever chrome the body wears.
     property bool frameHosted: false
-    property color bandColor: Theme.hostSurface
+    property color bandColor: Theme.glassSurface
+    property alias blurWanted: surface.blurWanted
     property Item anchorItem: null
     property Item slotItem: null
     property DBarBody barBody: null
@@ -551,10 +552,9 @@ Item {
         springStiffness: Math.max(root.springStiffnessRange[0], Math.min(root.springStiffnessRange[1], root.setting("islandSpringStiffness"))) / (Theme.springScale * Theme.springScale)
         springDamping: Math.max(root.springDampingRange[0], Math.min(root.springDampingRange[1], root.setting("islandSpringDamping"))) / Theme.springScale
         springMass: Math.max(root.springMassRange[0], Math.min(root.springMassRange[1], root.setting("islandSpringMass")))
-        palette: root.setting("islandPalette")
         highContrast: !root.embedded && root.setting("islandHighContrast")
         transparency: controller.expanded && root.setting("islandExpandedOpacity") >= 0 ? root.setting("islandExpandedOpacity") : SettingsData.barTransparency(root.barConfig)
-        surfaceBase: SettingsData.barSurfaceColor(root.barConfig)
+        surfaceColor: BarMetrics.islandSurface(root.barConfig)
         onScrollWheel: wheel => root.scrollWheel(wheel)
 
         Behavior on opacity {
