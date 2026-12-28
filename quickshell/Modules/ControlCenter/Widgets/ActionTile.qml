@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import "../../../DCommon/Common/Contrast.js" as Contrast
 
 CcTile {
     id: root
@@ -11,7 +12,15 @@ CcTile {
     tooltips: !finishing
     iconName: finishing ? "check" : widgetDef?.icon ?? ""
     title: finishing ? I18n.tr("Finish") : widgetDef?.text ?? ""
-    restIconColor: action === "power" ? Theme.error : inactiveContent
+    restIconColor: {
+        if (action !== "power")
+            return inactiveContent;
+        if (!glassActive || !Theme.lightSurfaces)
+            return Theme.error;
+        // Budget for hover over a dark backdrop without sampling the desktop.
+        const background = Qt.tint(Qt.tint(Theme.glassInk, Theme.glassSurface), bodyColor);
+        return Contrast.subtleTint(inactiveContent, Theme.error, background, 1);
+    }
 
     onClicked: {
         switch (action) {

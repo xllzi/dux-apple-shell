@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Services
+import "../../DCommon/Common/Contrast.js" as Contrast
 
 Singleton {
     readonly property real sheetWidthDefault: sheetWidthFor(defaultColumns)
@@ -177,12 +178,20 @@ Singleton {
     // On opaque glass the tile needs a lift. As more of the scene comes through, shade the text instead.
     readonly property color glassTileTone: Theme.blend(Theme.glassBase, Theme.glassInk, 0.2 * Theme.glassSurface.a)
     readonly property color glassTileColor: Theme.withAlpha(glassTileTone, Theme.transparentBlurLayers ? tileInactiveColor.a : Theme.foregroundAlpha * 0.5)
+    readonly property color glassActiveContent: Contrast.readableOn(tileActiveColor, [tileActiveContent, Theme.glassBase, Theme.glassInk])
     readonly property color glassIconBoxColor: Theme.withAlpha(Theme.glassInk, Theme.transparentBlurLayers ? iconBoxInactiveColor.a : Theme.foregroundAlpha * 0.16)
     readonly property color glassDisabledColor: Theme.blendAlpha(glassTileColor, 0.5)
     readonly property color glassMuted: Theme.withAlpha(Theme.glassInk, 0.9)
     readonly property color glassDisabledContent: Theme.withAlpha(Theme.glassInk, 0.64)
     readonly property color glassTrackColor: Theme.withAlpha(Theme.glassInk, 0.26)
     readonly property color glassOutline: Theme.withAlpha(Theme.glassInk, Theme.layerOutlineOpacity)
+    readonly property color glassFocusRing: {
+        if (SettingsData.focusRingColor !== "primary")
+            return Theme.focusRingColor;
+        // The outer ring sits directly over the panel, including its darkest or lightest backdrop.
+        const background = Qt.tint(Theme.glassInk, Theme.glassSurface);
+        return Contrast.subtleTint(Theme.glassInk, Theme.focusRingColor, background, 1, 3.2);
+    }
     readonly property real quickBarePadding: Theme.spacingL
     readonly property real quickBareWidth: iconBoxIconSize + quickBarePadding
     readonly property real quickTileGap: Theme.spacingXS

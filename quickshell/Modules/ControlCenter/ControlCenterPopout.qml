@@ -219,6 +219,8 @@ DPopout {
     content: Component {
         ControlCenterContent {
             host: root
+            // Keep the tile palette when the bar takes over the frame.
+            glassActive: host.standaloneGlass
         }
     }
 }

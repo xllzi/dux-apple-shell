@@ -62,6 +62,7 @@ FocusScope {
     QtObject {
         id: hostContract
 
+        readonly property bool glassActive: true
         property bool editMode: false
         property string expandedSection: ""
         property int currentPage: root.controller.controlCenterPage

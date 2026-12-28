@@ -46,7 +46,7 @@ FocusScope {
     }
 
     required property var host
-    readonly property bool glassActive: host.glassActive ?? false
+    property bool glassActive: host.glassActive ?? false
 
     property bool live: Window.window?.visible ?? false
     readonly property bool hostOpen: host.shouldBeVisible ?? false

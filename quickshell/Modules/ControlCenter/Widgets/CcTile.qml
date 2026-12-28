@@ -98,11 +98,13 @@ Item {
     Component.onCompleted: Qt.callLater(settle)
     readonly property bool bodyActive: showsActive && !hasIconBox && !bare
     readonly property bool glassActive: host?.glassActive ?? false
-    readonly property color activeColor: glassActive && !accentActive ? Theme.glassInk : CcMetrics.tileActiveColor
-    readonly property color activeContent: glassActive && !accentActive ? Theme.glassBase : CcMetrics.tileActiveContent
+    readonly property bool neutralActive: glassActive && !accentActive && SettingsData.controlCenterTileColorMode === "primary"
+    readonly property color activeColor: neutralActive ? Theme.glassInk : CcMetrics.tileActiveColor
+    readonly property color activeContent: neutralActive ? Theme.glassBase : glassActive ? CcMetrics.glassActiveContent : CcMetrics.tileActiveContent
     readonly property color inactiveContent: glassActive ? Theme.glassInk : CcMetrics.tileInactiveContent
     readonly property color disabledContent: glassActive ? CcMetrics.glassDisabledContent : Theme.onSurface_38
     readonly property color outlineColor: glassActive ? CcMetrics.glassOutline : Theme.outlineMedium
+    readonly property color focusRingColor: glassActive ? CcMetrics.glassFocusRing : Theme.focusRingColor
     readonly property color bodyColor: {
         if (bare)
             return "transparent";
@@ -131,7 +133,7 @@ Item {
             return showsActive ? activeContent : inactiveContent;
         // Without a body, toggles show their state in the icon tint alone.
         if (bare && showsActive)
-            return glassActive && !accentActive ? Theme.glassInk : CcMetrics.bareActiveIcon;
+            return neutralActive ? Theme.glassInk : CcMetrics.bareActiveIcon;
         if (bare && toggle)
             return glassActive ? CcMetrics.glassDisabledContent : CcMetrics.tileInactiveContent;
         return bodyActive ? activeContent : root.restIconColor;
@@ -270,6 +272,7 @@ Item {
 
         FocusRing {
             radius: root.bodyRadius + Theme.focusRingOffset
+            border.color: root.focusRingColor
             visible: root.activeFocus
         }
 
@@ -382,6 +385,7 @@ Item {
 
                 FocusRing {
                     radius: root.iconBoxRadius + Theme.focusRingOffset
+                    border.color: root.focusRingColor
                     visible: iconBox.activeFocus
                 }
             }
