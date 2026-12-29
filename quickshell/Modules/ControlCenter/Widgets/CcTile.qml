@@ -86,7 +86,7 @@ Item {
         return CcMetrics.tileRadius(width, height, bodyHeight);
     }
     property bool acceptsInput: interactive && enabled
-    readonly property bool pressed: bodyLayer.pressed || boxLayer.pressed
+    readonly property bool pressed: bodyLayer.isPressed || boxLayer.isPressed
     // The loader sizes and configures a tile after it is built, which is not a change to animate.
     property bool settled: false
     readonly property bool morphs: settled && CcMetrics.animationsEnabled
@@ -146,9 +146,9 @@ Item {
         return glassActive ? CcMetrics.glassIconBoxColor : CcMetrics.iconBoxInactiveColor;
     }
 
-    property real bodyRadius: bodyLayer.pressed && Theme.shapeMorph ? Math.min(Theme.cornerRadiusM, width / 2, bodyHeight / 2) : restRadius
+    property real bodyRadius: bodyLayer.isPressed && Theme.shapeMorph && !Theme.reduceMotion ? Math.min(Theme.cornerRadiusM, width / 2, bodyHeight / 2) : restRadius
     property real iconBoxRadius: {
-        if (boxLayer.pressed && Theme.shapeMorph)
+        if (boxLayer.isPressed && Theme.shapeMorph && !Theme.reduceMotion)
             return Math.min(Theme.cornerRadiusS, CcMetrics.iconBoxSize / 2);
         if (showsActive && Theme.shapeMorph)
             return Math.min(CcMetrics.iconBoxActiveRadius, CcMetrics.iconBoxSize / 2);

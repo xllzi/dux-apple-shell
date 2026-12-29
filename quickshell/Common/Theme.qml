@@ -1217,6 +1217,7 @@ Singleton {
     }
 
     readonly property bool classicStyle: typeof SettingsData !== "undefined" && SettingsData.interfaceStyle === "classic"
+    readonly property bool glassControls: !classicStyle
     readonly property bool shapeMorph: !classicStyle
     readonly property bool pillControls: !classicStyle
 

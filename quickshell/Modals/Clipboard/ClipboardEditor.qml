@@ -304,6 +304,7 @@ Item {
                 }
 
                 DIconButton {
+                    id: saveMenuButton
                     variant: "filled"
                     iconName: saveMenu.visible ? "expand_less" : "expand_more"
                     tooltipText: I18n.tr("Save")
@@ -315,6 +316,7 @@ Item {
         DMenu {
             id: saveMenu
             parent: root.Overlay.overlay
+            anchorItem: saveMenuButton
 
             DMenuItem {
                 iconName: "save"
